@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TriviaQuest Editor — Panel de Control</title>
+<style>
+:root {
+  --bg:      #0f1117;
+  --bg2:     #161b27;
+  --bg3:     #1c2333;
+  --card:    #1e2640;
+  --border:  #2a3350;
+  --border2: #3a4460;
+  --text:    #e8eaf6;
+  --text2:   #ffffff;
+  --text3:   #ffffff;
+  --blue:    #3b82f6;
+  --blue2:   #1d4ed8;
+  --green:   #10b981;
+  --green2:  #059669;
+  --red:     #ef4444;
+  --red2:    #dc2626;
+  --yellow:  #f59e0b;
+  --purple:  #8b5cf6;
+  --cyan:    #06b6d4;
+  --orange:  #f97316;
+  --gold:    #fbbf24;
+
+  --easy:   #10b981;
+  --medium: #f59e0b;
+  --hard:   #ef4444;
+
+  --common:    #9ca3af;
+  --rare:      #3b82f6;
+  --epic:      #8b5cf6;
+  --legendary: #fbbf24;
+
+  --r: 10px;
+  --r2: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --font: 'Segoe UI', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; }
+
+/* ── Layout ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: 220px; flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-logo {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo h1 { font-size: 1.1rem; font-weight: 900; letter-spacing: -0.3px; }
+.sidebar-logo h1 span { color: var(--blue); }
+.sidebar-logo p { font-size: 0.72rem; color: var(--text3); margin-top: 3px; }
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  cursor: pointer;
+  color: var(--text2);
+  font-weight: 600;
+  font-size: 0.88rem;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: rgba(59,130,246,0.15); color: var(--blue); }
+.nav-item .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--border);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text2);
+}
+.nav-item.active .nav-badge { background: rgba(59,130,246,0.25); color: var(--blue); }
+
+.sidebar-footer { padding: 12px 8px; border-top: 1px solid var(--border); }
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar {
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 1rem; font-weight: 800; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+.content::-webkit-scrollbar { width: 6px; }
+.content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 4px; padding: 4px; background: var(--bg3); border-radius: var(--r); margin-bottom: 20px; }
+.tab-btn {
+  flex: 1; padding: 8px 12px; border: none; border-radius: 7px; cursor: pointer;
+  font-family: var(--font); font-size: 0.82rem; font-weight: 700;
+  color: var(--text2); background: none; transition: all 0.15s;
+}
+.tab-btn.active { background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border: none; border-radius: var(--r);
+  font-family: var(--font); font-size: 0.85rem; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--blue2); }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { background: var(--green2); }
+.btn-red { background: var(--red); color: white; }
+.btn-red:hover { background: var(--red2); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+.btn-ghost:hover { border-color: var(--blue); color: var(--blue); }
+.btn-gold { background: var(--gold); color: #1a1000; }
+.btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+.btn-lg { padding: 12px 24px; font-size: 0.95rem; }
+.btn-full { width: 100%; justify-content: center; }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+
+/* ── Cards & Forms ── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r2); padding: 20px; }
+.card + .card { margin-top: 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 0.92rem; font-weight: 800; }
+.card-sub { font-size: 0.78rem; color: var(--text2); margin-top: 2px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-full { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 0.78rem; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; }
+.field input, .field select, .field textarea {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 9px 12px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+}
+.field textarea { resize: vertical; min-height: 70px; }
+.field select { cursor: pointer; }
+.field .hint { font-size: 0.72rem; color: var(--text3); }
+
+.answer-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px;
+  background: var(--bg2);
+  border: 2px solid var(--border);
+  border-radius: var(--r);
+  transition: border-color 0.15s;
+}
+.answer-row.correct-row { border-color: var(--green); background: rgba(16,185,129,0.08); }
+.answer-letter {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--border2); display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 800; flex-shrink: 0;
+}
+.answer-row.correct-row .answer-letter { background: var(--green); color: white; }
+.answer-row input { background: none; border: none; color: var(--text); font-family: var(--font); font-size: 0.88rem; flex: 1; outline: none; }
+.correct-radio { width: 16px; height: 16px; accent-color: var(--green); cursor: pointer; }
+
+/* ── List items (questions / chars) ── */
+.list-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-radius: var(--r);
+  margin-bottom: 8px;
+  font-size: 0.72rem; font-weight: 800; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 6px;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.list-item:hover { border-color: var(--border2); background: var(--bg3); }
+.list-item.selected { border-color: var(--blue); background: rgba(59,130,246,0.08); }
+.list-item .li-icon { font-size: 1.3rem; width: 32px; text-align: center; flex-shrink: 0; }
+.list-item .li-info { flex: 1; min-width: 0; }
+.list-item .li-title { font-size: 0.88rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-item .li-meta { font-size: 0.72rem; color: var(--text2); margin-top: 2px; }
+.list-item .li-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.diff-badge {
+  font-size: 0.68rem; font-weight: 800; padding: 2px 7px;
+  border-radius: 5px; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+}
+.diff-easy   { background: rgba(16,185,129,0.15); color: var(--easy); }
+.diff-medium { background: rgba(245,158,11,0.15); color: var(--medium); }
+.diff-hard   { background: rgba(239,68,68,0.15);  color: var(--hard); }
+
+.rarity-badge {
+  font-size: 0.68rem; font-weight: 800; padding: 2px 7px;
+  border-radius: 5px; text-transform: uppercase; letter-spacing: 0.5px; flex-shrink: 0;
+}
+.r-common    { background: rgba(156,163,175,0.15); color: var(--common); }
+.r-rare      { background: rgba(59,130,246,0.15);  color: var(--rare); }
+.r-epic      { background: rgba(139,92,246,0.15);  color: var(--epic); }
+.r-legendary { background: rgba(251,191,36,0.15);  color: var(--legendary); }
+
+/* ── Split view ── */
+.split { display: flex; gap: 16px; height: 100%; }
+.split-list { width: 340px; flex-shrink: 0; overflow-y: auto; }
+.split-editor { flex: 1; overflow-y: auto; }
+.split-list::-webkit-scrollbar, .split-editor::-webkit-scrollbar { width: 5px; }
+.split-list::-webkit-scrollbar-thumb, .split-editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Stats cards ── */
+.stats-row { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.stat-card {
+  flex: 1; min-width: 140px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r2); padding: 16px;
+}
+.stat-num { font-size: 1.8rem; font-weight: 900; }
+.stat-lbl { font-size: 0.75rem; color: var(--text2); margin-top: 4px; }
+
+/* ── Toast ── */
+.toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 6px; }
+.toast {
+  padding: 10px 16px; border-radius: var(--r);
+  font-size: 0.85rem; font-weight: 700;
+  box-shadow: var(--shadow); animation: slideIn 0.2s ease;
+  display: flex; align-items: center; gap: 8px;
+  max-width: 320px;
+}
+.toast.success { background: #064e3b; border: 1px solid var(--green); color: #6ee7b7; }
+.toast.error   { background: #450a0a; border: 1px solid var(--red);   color: #fca5a5; }
+.toast.info    { background: #1e3a5f; border: 1px solid var(--blue);  color: #93c5fd; }
+.toast.warning { background: #451a03; border: 1px solid var(--yellow);color: #fcd34d; }
+@keyframes slideIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+/* ── Drop zone ── */
+.drop-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r2);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text3);
+}
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--blue);
+  background: rgba(59,130,246,0.05);
+  color: var(--blue);
+}
+.drop-zone .drop-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.drop-zone .drop-text { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+.drop-zone .drop-sub { font-size: 0.78rem; }
+
+/* ── Phrase editor ── */
+.phrases-section { margin-top: 16px; }
+.phrases-title { font-size: 0.78rem; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.phrase-list { display: flex; flex-direction: column; gap: 6px; }
+.phrase-row { display: flex; gap: 6px; align-items: flex-start; }
+.phrase-row input { flex: 1; background: var(--bg2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; color: var(--text); font-family: var(--font); font-size: 0.85rem; }
+.phrase-row input:focus { outline: none; border-color: var(--blue); }
+.phrase-add { font-size: 0.78rem; color: var(--blue); background: none; border: none; cursor: pointer; padding: 4px 0; font-family: var(--font); font-weight: 700; }
+.phrase-add:hover { text-decoration: underline; }
+
+/* ── Audio per phrase ── */
+.phrase-audio-btn {
+  font-size: 0.75rem; padding: 5px 8px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; cursor: pointer; color: var(--text2);
+  font-family: var(--font); white-space: nowrap; transition: all 0.15s;
+  flex-shrink: 0;
+}
+.phrase-audio-btn:hover { border-color: var(--blue); color: var(--blue); }
+.phrase-audio-btn.has-audio { border-color: var(--green); color: var(--green); background: rgba(16,185,129,0.08); }
+.voice-config { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 14px; }
+.voice-config-title { font-size: 0.75rem; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.voice-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.voice-row label { font-size: 0.78rem; color: var(--text2); width: 90px; flex-shrink: 0; }
+.voice-row input[type=range] { flex: 1; accent-color: var(--blue); }
+.voice-row select, .voice-row input[type=number] { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); font-family: var(--font); font-size: 0.82rem; }
+.voice-row span { font-size: 0.75rem; color: var(--text3); width: 36px; text-align: right; }
+
+/* ── Progress ── */
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--blue); transition: width 0.4s ease; }
+
+/* ── Color preview ── */
+.color-preview { width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0; border: 2px solid var(--border); }
+
+/* ── Emoji picker ── */
+.emoji-grid {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  max-height: 180px; overflow-y: auto;
+  padding: 8px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--r);
+}
+.emoji-opt {
+  font-size: 1.4rem; padding: 6px; border-radius: 6px;
+  cursor: pointer; transition: background 0.1s;
+  border: 2px solid transparent;
+}
+.emoji-opt:hover { background: var(--border); }
+.emoji-opt.selected { border-color: var(--blue); background: rgba(59,130,246,0.15); }
+
+/* ── Welcome / no file ── */
+.welcome {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; text-align: center; gap: 16px; padding: 40px;
+}
+.welcome .w-icon { font-size: 4rem; }
+.welcome h2 { font-size: 1.4rem; font-weight: 900; }
+.welcome p { font-size: 0.9rem; color: var(--text2); max-width: 400px; line-height: 1.6; }
+
+.section-divider { height: 1px; background: var(--border); margin: 20px 0; }
+.empty { text-align: center; padding: 32px; color: var(--text3); font-size: 0.88rem; }
+
+/* ── Export panel ── */
+.export-steps { display: flex; flex-direction: column; gap: 12px; }
+.export-step {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 16px; background: var(--bg3);
+  border-radius: var(--r); border: 1px solid var(--border);
+}
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  background: var(--blue); color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 900;
+}
+.step-body { flex: 1; }
+.step-title { font-size: 0.88rem; font-weight: 800; margin-bottom: 3px; }
+.step-desc { font-size: 0.78rem; color: var(--text2); line-height: 1.5; }
+
+/* ── Search ── */
+.search-bar {
+  display: flex; gap: 8px; align-items: center; margin-bottom: 14px;
+}
+.search-bar input {
+  flex: 1; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 8px 12px;
+  color: var(--text); font-family: var(--font); font-size: 0.85rem;
+}
+.search-bar input:focus { outline: none; border-color: var(--blue); }
+.filter-select {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 8px 10px;
+  color: var(--text); font-family: var(--font); font-size: 0.82rem;
+  cursor: pointer;
+}
+
+/* ── Image Upload ── */
+.img-upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  color: var(--text3);
+  font-size: 0.8rem;
+  position: relative;
+  overflow: hidden;
+}
+.img-upload-zone:hover { border-color: var(--blue); color: var(--blue); background: rgba(59,130,246,0.05); }
+.img-upload-zone input[type=file] { position: absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.img-upload-zone .upload-preview {
+  width: 64px; height: 64px; border-radius: 10px;
+  object-fit: cover; margin: 0 auto 6px;
+  display: block; border: 2px solid var(--border2);
+}
+.img-upload-zone .upload-icon { font-size: 1.8rem; margin-bottom: 4px; display: block; }
+.img-upload-zone .upload-label { font-weight: 700; display: block; margin-bottom: 2px; }
+.img-upload-zone .upload-sub { font-size: 0.72rem; }
+
+.img-or { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--text3); font-size: 0.75rem; }
+.img-or::before, .img-or::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.icon-selector { display: flex; flex-direction: column; gap: 8px; }
+.icon-tabs { display: flex; gap: 4px; }
+.icon-tab { flex:1; padding:6px; border:1px solid var(--border); border-radius:7px; background:none; color:var(--text2); font-family:var(--font); font-size:0.78rem; font-weight:700; cursor:pointer; transition:all 0.15s; }
+.icon-tab.active { background:var(--blue); color:white; border-color:var(--blue); }
+
+/* ── Appearance page ── */
+.color-swatch-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.color-swatch {
+  width:32px; height:32px; border-radius:6px; cursor:pointer;
+  border:3px solid transparent; transition:transform 0.1s;
+  flex-shrink:0;
+}
+.color-swatch:hover { transform:scale(1.15); }
+.color-swatch.selected { border-color: white; box-shadow:0 0 0 2px var(--blue); }
+.app-preview {
+  background: linear-gradient(135deg, #1A1A35, #0D0D1A);
+  border-radius: var(--r2); padding: 24px; text-align: center;
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+  min-height: 160px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+}
+.app-preview-logo { font-size: 3.5rem; line-height:1; }
+.app-preview-title { font-size: 1.6rem; font-weight: 900; letter-spacing:-0.5px; }
+.app-preview-sub { font-size: 0.75rem; letter-spacing: 2px; text-transform:uppercase; opacity:0.5; }
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toasts"></div>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <h1>🧠 Trivia<span>Quest</span></h1>
+      <p>Panel de Control v1.0</p>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="UI.nav('inicio')" id="nav-inicio">
+        <span class="nav-icon">🏠</span> Inicio
+      </button>
+      <button class="nav-item" onclick="UI.nav('preguntas')" id="nav-preguntas">
+        <span class="nav-icon">❓</span> Preguntas
+        <span class="nav-badge" id="badge-q">0</span>
+      </button>
+      <button class="nav-item" onclick="UI.nav('personajes')" id="nav-personajes">
+        <span class="nav-icon">👤</span> Personajes
+        <span class="nav-badge" id="badge-c">0</span>
+      </button>
+      <button class="nav-item" onclick="UI.nav('tienda')" id="nav-tienda">
+        <span class="nav-icon">🏪</span> Tienda
+        <span class="nav-badge" id="badge-s">0</span>
+      </button>
+      <button class="nav-item" onclick="UI.nav('apariencia')" id="nav-apariencia">
+        <span class="nav-icon">🎨</span> Apariencia
+      </button>
+      <button class="nav-item" onclick="UI.nav('exportar')" id="nav-exportar">
+        <span class="nav-icon">📦</span> Exportar
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn btn-ghost btn-full btn-sm" onclick="UI.loadFile()">📂 Cargar index.html</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Inicio — TriviaQuest Editor</div>
+      </div>
+      <div class="topbar-actions">
+        <span id="file-status" style="font-size:0.78rem;color:var(--text3)">Sin archivo cargado</span>
+        <button class="btn btn-green btn-sm" onclick="UI.exportGame()" id="export-btn" disabled>💾 Guardar juego</button>
+      </div>
+    </div>
+
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<!-- Hidden file input -->
+<input type="file" id="file-input" accept=".html" style="display:none" onchange="Editor.loadFromFile(this)">
+
+<script>
+
+// ============================================================
+// STATE
+// ============================================================
+const State = {
+  raw: null,
+  questions: [],
+  characters: [],
+  shop: [],
+  apariencia: null,
+  modified: false,
+  selectedQ: null,
+  selectedC: null,
+  selectedS: null,
+  currentNav: 'inicio',
+};
+
+const EMOJIS = ['🧙','👩‍🔬','🧭','🎨','⚡','🤖','👨‍🏫','👸','🦁','🐉','🦊','🦅','🌙','⭐','🔮','🗡️','🛡️','📚','🌍','🔬','🎓','🏆','💎','🌟','🧬','🎭','🎪','🧸','🦄','🐺'];
+const SHOP_EMOJIS = ['💡','⏭️','❄️','🪙','⭐','❤️','🔮','🛡️','⚡','🎯','💊','🔑','🎪','🌟','💥','🎁','🏆','🎲'];
+const CATEGORIES = ['Ciencia','Historia','Geografía','Matemáticas','Literatura','Arte','Filosofía','Física','Tecnología','Deportes','Música','Cine','Naturaleza','Cultura','Idiomas'];
+const RARITIES = ['common','rare','epic','legendary'];
+const RARITY_LABELS = { common:'Común', rare:'Raro', epic:'Épico', legendary:'Legendario' };
+const ACCENT_COLORS = ['#2979FF','#00BCD4','#AA00FF','#FF6D00','#E91E63','#00E676','#FFD700','#FF1744','#76FF03','#18FFFF'];
+const BG_PRESETS = [
+  { label:'Azul oscuro (default)', bg:'#0D0D1A', bg2:'#141428' },
+  { label:'Negro puro',            bg:'#000000', bg2:'#0A0A0A' },
+  { label:'Verde oscuro',          bg:'#0A1A0A', bg2:'#0F230F' },
+  { label:'Rojo oscuro',           bg:'#1A0A0A', bg2:'#280F0F' },
+  { label:'Morado oscuro',         bg:'#110A1A', bg2:'#1A0F28' },
+  { label:'Gris carbón',           bg:'#111111', bg2:'#1C1C1C' },
+];
+
+// ============================================================
+// PARSER
+// ============================================================
+const Parser = {
+  extract(html, varName) {
+    const start = html.indexOf('const ' + varName + ' = [');
+    if (start === -1) return null;
+    const arrStart = html.indexOf('[', start);
+    let depth = 0, i = arrStart;
+    for (; i < html.length; i++) {
+      if (html[i] === '[') depth++;
+      else if (html[i] === ']') { depth--; if (depth === 0) break; }
+    }
+    const raw = html.slice(arrStart, i + 1);
+    try { return JSON.parse(raw); }
+    catch(e) { try { return (new Function('return ' + raw))(); } catch(e2) { throw new Error('No se pudo parsear ' + varName); } }
+  },
+
+  inject(html, varName, data) {
+    const start = html.indexOf('const ' + varName + ' = [');
+    if (start === -1) throw new Error('No encontré const ' + varName);
+    const arrStart = html.indexOf('[', start);
+    let depth = 0, i = arrStart;
+    for (; i < html.length; i++) {
+      if (html[i] === '[') depth++;
+      else if (html[i] === ']') { depth--; if (depth === 0) break; }
+    }
+    return html.slice(0, arrStart) + JSON.stringify(data, null, 2) + html.slice(i + 1);
+  },
+
+  load(html) {
+    const q = this.extract(html, 'QUESTIONS_DATA');
+    const c = this.extract(html, 'CHARACTERS_DATA');
+    const s = this.extract(html, 'SHOP_DATA');
+    if (!q || !c || !s) throw new Error('No se encontraron los datos del juego. ¿Es el index.html correcto?');
+    return { questions: q, characters: c, shop: s };
+  },
+
+  save(html, questions, characters, shop) {
+    let out = html;
+    out = this.inject(out, 'QUESTIONS_DATA', questions);
+    out = this.inject(out, 'CHARACTERS_DATA', characters);
+    out = this.inject(out, 'SHOP_DATA', shop);
+    return out;
+  }
+};
+
+// ============================================================
+// EDITOR
+// ============================================================
+const Editor = {
+  loadFromFile(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const html = e.target.result;
+        const data = Parser.load(html);
+        State.raw = html;
+        State.questions  = data.questions;
+        State.characters = data.characters;
+        State.shop       = data.shop;
+        State.apariencia = null;
+        State.modified   = false;
+        document.getElementById('file-status').textContent = '✅ ' + file.name;
+        document.getElementById('export-btn').disabled = false;
+        UI.updateBadges();
+        UI.nav(State.currentNav === 'inicio' ? 'inicio' : State.currentNav);
+        UI.toast('Archivo cargado correctamente', 'success');
+      } catch(e) {
+        UI.toast('Error: ' + e.message, 'error');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    input.value = '';
+  },
+
+  markModified() {
+    State.modified = true;
+    document.getElementById('file-status').textContent = '⚠️ Cambios sin guardar';
+  },
+
+  /* QUESTIONS */
+  addQuestion() {
+    const q = { id:'q'+Date.now(), text:'', answers:['','','',''], correct:0, category:'Ciencia', difficulty:'easy', reward:10, xp:5, explanation:'' };
+    State.questions.push(q);
+    State.selectedQ = State.questions.length - 1;
+    this.markModified(); UI.updateBadges(); UI.nav('preguntas');
+  },
+  saveQuestion(idx, data) { State.questions[idx] = { ...State.questions[idx], ...data }; this.markModified(); UI.toast('Pregunta guardada ✓', 'success'); UI.renderQuestionList(); },
+  deleteQuestion(idx) {
+    if (!confirm('¿Eliminar esta pregunta?')) return;
+    State.questions.splice(idx, 1);
+    State.selectedQ = State.questions.length ? Math.min(idx, State.questions.length-1) : null;
+    this.markModified(); UI.updateBadges(); UI.renderQPage();
+  },
+  duplicateQuestion(idx) {
+    const copy = JSON.parse(JSON.stringify(State.questions[idx]));
+    copy.id = 'q'+Date.now(); copy.text = '[COPIA] '+copy.text;
+    State.questions.splice(idx+1, 0, copy);
+    State.selectedQ = idx+1; this.markModified(); UI.updateBadges(); UI.renderQPage(); UI.toast('Duplicada','info');
+  },
+
+  /* CHARACTERS */
+  addCharacter() {
+    const c = { id:'char_'+Date.now(), name:'Nuevo Personaje', rarity:'common', price:100, unlocked:false, description:'Descripción.', color:'#4A90D9', emoji:'🧙', _imgData:null, phrases:{ correct:['¡Correcto!'], wrong:['Incorrecto...'], streak:['¡Racha!'], intro:['¡Bienvenido!'] } };
+    State.characters.push(c); State.selectedC = State.characters.length-1;
+    this.markModified(); UI.updateBadges(); UI.nav('personajes');
+  },
+  saveCharacter(idx, data) { State.characters[idx] = { ...State.characters[idx], ...data }; this.markModified(); UI.toast('Personaje guardado ✓','success'); UI.renderCharList(); },
+  deleteCharacter(idx) {
+    if (State.characters[idx].id === 'char_sage') { UI.toast('No podés eliminar al personaje inicial','error'); return; }
+    if (!confirm('¿Eliminar a "'+State.characters[idx].name+'"?')) return;
+    State.characters.splice(idx, 1);
+    State.selectedC = State.characters.length ? Math.min(idx, State.characters.length-1) : null;
+    this.markModified(); UI.updateBadges(); UI.renderCPage();
+  },
+
+  /* SHOP */
+  addShopItem() {
+    const s = { id:'item_'+Date.now(), name:'Nuevo ítem', description:'Descripción.', type:'consumable', subtype:'hints', price:50, quantity:1, icon:'💡', color:'#FFD700', _imgData:null };
+    State.shop.push(s); State.selectedS = State.shop.length-1;
+    this.markModified(); UI.updateBadges(); UI.nav('tienda');
+  },
+  saveShopItem(idx, data) { State.shop[idx] = { ...State.shop[idx], ...data }; this.markModified(); UI.toast('Ítem guardado ✓','success'); UI.renderShopList(); },
+  deleteShopItem(idx) {
+    if (!confirm('¿Eliminar "'+State.shop[idx].name+'"?')) return;
+    State.shop.splice(idx, 1);
+    State.selectedS = State.shop.length ? Math.min(idx, State.shop.length-1) : null;
+    this.markModified(); UI.updateBadges(); UI.renderSPage();
+  },
+};
+
+// ============================================================
+// UI
+// ============================================================
+const UI = {
+
+  nav(name) {
+    State.currentNav = name;
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const btn = document.getElementById('nav-'+name);
+    if (btn) btn.classList.add('active');
+    const titles = { inicio:'🏠 Inicio', preguntas:'❓ Editor de Preguntas', personajes:'👤 Editor de Personajes', tienda:'🏪 Editor de Tienda', apariencia:'🎨 Apariencia', exportar:'📦 Exportar Juego' };
+    document.getElementById('topbar-title').textContent = titles[name] || name;
+
+    if (!State.raw && name !== 'inicio') {
+      document.getElementById('content').innerHTML = `<div class="welcome"><div class="w-icon">📂</div><h2>Cargá tu archivo primero</h2><p>Hacé clic en <strong>"Cargar index.html"</strong> abajo a la izquierda.</p><button class="btn btn-primary btn-lg" onclick="UI.loadFile()">📂 Cargar index.html</button></div>`;
+      return;
+    }
+    if (name==='inicio')      this.renderHome();
+    else if (name==='preguntas')  this.renderQPage();
+    else if (name==='personajes') this.renderCPage();
+    else if (name==='tienda')     this.renderSPage();
+    else if (name==='apariencia') this.renderApariencia();
+    else if (name==='exportar')   this.renderExport();
+  },
+
+  loadFile() { document.getElementById('file-input').click(); },
+  updateBadges() {
+    document.getElementById('badge-q').textContent = State.questions.length;
+    document.getElementById('badge-c').textContent = State.characters.length;
+    document.getElementById('badge-s').textContent = State.shop.length;
+  },
+
+  esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); },
+
+  // ── HOME ──────────────────────────────────────────────────
+  renderHome() {
+    const has = !!State.raw;
+    const byDiff = d => State.questions.filter(q=>q.difficulty===d).length;
+    document.getElementById('content').innerHTML = `
+      ${!has ? `<div class="drop-zone" id="drop-zone" onclick="UI.loadFile()">
+        <div class="drop-icon">📂</div>
+        <div class="drop-text">Cargá el archivo index.html del juego</div>
+        <div class="drop-sub">Hacé clic aquí o arrastrá el archivo</div>
+      </div>` : `
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${State.questions.length}</div><div class="stat-lbl">❓ Preguntas</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--easy)">${byDiff('easy')}</div><div class="stat-lbl">🌱 Fáciles</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--medium)">${byDiff('medium')}</div><div class="stat-lbl">🧠 Cerebrito</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--hard)">${byDiff('hard')}</div><div class="stat-lbl">🔥 Erudito</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--purple)">${State.characters.length}</div><div class="stat-lbl">👤 Personajes</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--gold)">${State.shop.length}</div><div class="stat-lbl">🏪 Tienda</div></div>
+      </div>`}
+      <div class="card" style="margin-top:${has?'0':'16px'}">
+        <div class="card-header"><div class="card-title">🚀 ¿Cómo usar el editor?</div></div>
+        <div class="export-steps">
+          <div class="export-step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Cargá el archivo del juego</div><div class="step-desc">Hacé clic en <strong>"Cargar index.html"</strong> abajo a la izquierda y seleccioná el archivo <code>index.html</code> de la carpeta <code>trivia-app/</code>.</div></div></div>
+          <div class="export-step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Editá lo que quieras</div><div class="step-desc">Usá el menú izquierdo: <strong>Preguntas</strong>, <strong>Personajes</strong>, <strong>Tienda</strong> o <strong>Apariencia</strong>. Podés subir imágenes PNG propias para personajes e ítems.</div></div></div>
+          <div class="export-step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Guardá el juego</div><div class="step-desc">Hacé clic en <strong>"💾 Guardar juego"</strong> arriba a la derecha. Se descarga el nuevo <code>index.html</code>.</div></div></div>
+          <div class="export-step"><div class="step-num">4</div><div class="step-body"><div class="step-title">Reemplazá el archivo original</div><div class="step-desc">Copiá el nuevo <code>index.html</code> a la carpeta <code>trivia-app/</code> reemplazando el anterior. ¡Listo!</div></div></div>
+        </div>
+      </div>
+      ${has ? `<div class="card" style="margin-top:14px"><div class="card-header"><div class="card-title">⚡ Accesos rápidos</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="Editor.addQuestion()">➕ Nueva pregunta</button>
+        <button class="btn btn-ghost" onclick="UI.nav('preguntas')">✏️ Preguntas</button>
+        <button class="btn btn-ghost" onclick="UI.nav('personajes')">👤 Personajes</button>
+        <button class="btn btn-ghost" onclick="UI.nav('apariencia')">🎨 Apariencia</button>
+        <button class="btn btn-green" onclick="UI.exportGame()">💾 Guardar juego</button>
+      </div></div>` : ''}`;
+
+    const dz = document.getElementById('drop-zone');
+    if (dz) {
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault(); dz.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) { const inp=document.getElementById('file-input'); const dt=new DataTransfer(); dt.items.add(file); inp.files=dt.files; Editor.loadFromFile(inp); }
+      });
+    }
+  },
+
+  // ── QUESTIONS ─────────────────────────────────────────────
+  renderQPage() {
+    document.getElementById('content').innerHTML = `<div class="split"><div class="split-list" id="q-list-panel"></div><div class="split-editor" id="q-editor-panel"><div class="empty">← Seleccioná una pregunta o hacé clic en "+ Nueva"</div></div></div>`;
+    this.renderQuestionList();
+    if (State.selectedQ !== null && State.questions[State.selectedQ]) this.renderQuestionEditor(State.selectedQ);
+  },
+
+  renderQuestionList(f={}) {
+    const panel = document.getElementById('q-list-panel'); if (!panel) return;
+    const search=(f.search||'').toLowerCase(), diff=f.diff||'', cat=f.cat||'';
+    let items = State.questions.map((q,i)=>({q,i}));
+    if (search) items=items.filter(({q})=>q.text.toLowerCase().includes(search)||q.category.toLowerCase().includes(search));
+    if (diff)   items=items.filter(({q})=>q.difficulty===diff);
+    if (cat)    items=items.filter(({q})=>q.category===cat);
+    const cats = [...new Set(State.questions.map(q=>q.category))].sort();
+
+    panel.innerHTML = `
+      <div class="search-bar">
+        <input placeholder="🔍 Buscar..." oninput="UI.renderQuestionList({search:this.value,diff:document.getElementById('qf-diff-filter').value,cat:document.getElementById('qf-cat-filter').value})">
+        <select id="qf-diff-filter" class="filter-select" onchange="UI.renderQuestionList({search:document.querySelector('#q-list-panel .search-bar input').value,diff:this.value,cat:document.getElementById('qf-cat-filter').value})">
+          <option value="">Todas</option><option value="easy">Fácil</option><option value="medium">Cerebrito</option><option value="hard">Erudito</option>
+        </select>
+        <select id="qf-cat-filter" class="filter-select" onchange="UI.renderQuestionList({search:document.querySelector('#q-list-panel .search-bar input').value,diff:document.getElementById('qf-diff-filter').value,cat:this.value})">
+          <option value="">Categoría</option>${cats.map(c=>`<option>${c}</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-bottom:10px" onclick="Editor.addQuestion()">➕ Nueva pregunta</button>
+      <div style="font-size:0.72rem;color:var(--text3);margin-bottom:8px">${items.length} pregunta${items.length!==1?'s':''}</div>
+      ${items.map(({q,i})=>`
+        <div class="list-item ${State.selectedQ===i?'selected':''}" onclick="UI.renderQuestionEditor(${i})">
+          <div class="li-icon">${q.difficulty==='easy'?'🌱':q.difficulty==='medium'?'🧠':'🔥'}</div>
+          <div class="li-info">
+            <div class="li-title">${q.text||'<em style="color:var(--text3)">Sin texto</em>'}</div>
+            <div class="li-meta">${q.category} · 🪙${q.reward} · ⭐${q.xp} XP</div>
+          </div>
+          <span class="diff-badge diff-${q.difficulty}">${q.difficulty==='easy'?'Fácil':q.difficulty==='medium'?'Cerebrito':'Erudito'}</span>
+          <div class="li-actions">
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();Editor.duplicateQuestion(${i})" title="Duplicar">⧉</button>
+            <button class="btn btn-red btn-sm"   onclick="event.stopPropagation();Editor.deleteQuestion(${i})"   title="Eliminar">✕</button>
+          </div>
+        </div>`).join('')}`;
+  },
+
+  renderQuestionEditor(idx) {
+    State.selectedQ = idx;
+    const q = State.questions[idx];
+    const panel = document.getElementById('q-editor-panel'); if (!panel) return;
+    panel.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">✏️ Editar pregunta</div><div class="card-sub">ID: ${q.id}</div></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost btn-sm" onclick="Editor.duplicateQuestion(${idx})">⧉ Duplicar</button>
+            <button class="btn btn-red btn-sm"   onclick="Editor.deleteQuestion(${idx})">✕ Eliminar</button>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field form-full"><label>Pregunta *</label><textarea id="qf-text" rows="3" placeholder="Escribí la pregunta...">${this.esc(q.text)}</textarea></div>
+          <div class="field"><label>Dificultad *</label><select id="qf-diff">
+            <option value="easy"   ${q.difficulty==='easy'  ?'selected':''}>🌱 Fácil</option>
+            <option value="medium" ${q.difficulty==='medium'?'selected':''}>🧠 Cerebrito</option>
+            <option value="hard"   ${q.difficulty==='hard'  ?'selected':''}>🔥 Erudito</option>
+          </select></div>
+          <div class="field"><label>Categoría</label><select id="qf-cat">
+            ${CATEGORIES.map(c=>`<option ${q.category===c?'selected':''}>${c}</option>`).join('')}
+            <option value="_custom_">+ Personalizada…</option>
+          </select></div>
+          <div class="field"><label>Recompensa 🪙</label><input type="number" id="qf-reward" value="${q.reward}" min="1"></div>
+          <div class="field"><label>XP ⭐</label><input type="number" id="qf-xp" value="${q.xp}" min="1"></div>
+        </div>
+        <div class="section-divider"></div>
+        <div class="card-title" style="margin-bottom:10px">🅰️ Respuestas <span style="font-size:0.75rem;color:var(--text2);font-weight:400">— marcá el botón de radio en la correcta</span></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${['A','B','C','D'].map((L,i)=>`
+            <div class="answer-row ${q.correct===i?'correct-row':''}" id="ans-row-${i}">
+              <div class="answer-letter" style="${q.correct===i?'background:var(--green);color:white':''}">${L}</div>
+              <input type="text" id="qf-ans-${i}" value="${this.esc(q.answers[i]||'')}" placeholder="Respuesta ${L}...">
+              <input type="radio" name="correct-ans" class="correct-radio" value="${i}" ${q.correct===i?'checked':''} onchange="UI.onCorrectChange(${i})" title="Marcar como correcta">
+              <span style="font-size:0.72rem;color:var(--green);width:60px">${q.correct===i?'✅ Correcta':''}</span>
+            </div>`).join('')}
+        </div>
+        <div class="section-divider"></div>
+        <div class="field"><label>💡 Explicación (opcional)</label>
+          <textarea id="qf-explanation" rows="2" placeholder="Dato curioso o explicación…">${this.esc(q.explanation||'')}</textarea>
+          <span class="hint">Se muestra al jugador después de responder</span>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px">
+          <button class="btn btn-green btn-lg" onclick="UI.saveQuestion(${idx})">💾 Guardar pregunta</button>
+          <button class="btn btn-ghost" onclick="UI.previewQ(${idx})">👁️ Vista previa</button>
+        </div>
+      </div>`;
+
+    document.getElementById('qf-cat').addEventListener('change', function() {
+      if (this.value==='_custom_') {
+        const v=prompt('Nueva categoría:'); if(v&&v.trim()){const o=document.createElement('option');o.value=o.textContent=v.trim();o.selected=true;this.insertBefore(o,this.lastElementChild);this.value=v.trim();}else{this.value=CATEGORIES[0];}
+      }
+    });
+  },
+
+  onCorrectChange(idx) {
+    for(let i=0;i<4;i++){
+      const row=document.getElementById('ans-row-'+i); if(!row) continue;
+      const ok=i===idx;
+      row.classList.toggle('correct-row',ok);
+      const ltr=row.querySelector('.answer-letter'); if(ltr){ltr.style.background=ok?'var(--green)':'';ltr.style.color=ok?'white':'';}
+      const lbl=row.querySelector('span'); if(lbl) lbl.textContent=ok?'✅ Correcta':'';
+    }
+  },
+
+  saveQuestion(idx) {
+    const text=document.getElementById('qf-text').value.trim();
+    if(!text){this.toast('La pregunta no puede estar vacía','error');return;}
+    const answers=[0,1,2,3].map(i=>document.getElementById('qf-ans-'+i).value.trim());
+    if(answers.some(a=>!a)){this.toast('Completá las 4 respuestas','error');return;}
+    const radio=document.querySelector('input[name="correct-ans"]:checked');
+    if(!radio){this.toast('Marcá cuál es la correcta','error');return;}
+    Editor.saveQuestion(idx,{text,answers,correct:parseInt(radio.value),difficulty:document.getElementById('qf-diff').value,category:document.getElementById('qf-cat').value,reward:parseInt(document.getElementById('qf-reward').value)||10,xp:parseInt(document.getElementById('qf-xp').value)||5,explanation:document.getElementById('qf-explanation').value.trim()});
+  },
+
+  previewQ(idx) {
+    const q=State.questions[idx]; const L=['A','B','C','D'];
+    alert('PREGUNTA:\n'+q.text+'\n\n'+q.answers.map((a,i)=>L[i]+'. '+a+(i===q.correct?' ✅':'')).join('\n')+'\n\n💡 '+(q.explanation||'(sin explicación)'));
+  },
+
+  // ── CHARACTERS ────────────────────────────────────────────
+  renderCPage() {
+    document.getElementById('content').innerHTML = `<div class="split"><div class="split-list" id="c-list-panel"></div><div class="split-editor" id="c-editor-panel"><div class="empty">← Seleccioná un personaje para editarlo</div></div></div>`;
+    this.renderCharList();
+    if (State.selectedC !== null && State.characters[State.selectedC]) this.renderCharEditor(State.selectedC);
+  },
+
+  renderCharList() {
+    const panel=document.getElementById('c-list-panel'); if(!panel) return;
+    panel.innerHTML = `<button class="btn btn-primary btn-full" style="margin-bottom:10px" onclick="Editor.addCharacter()">➕ Nuevo personaje</button>
+      ${State.characters.map((c,i)=>`
+        <div class="list-item ${State.selectedC===i?'selected':''}" onclick="UI.renderCharEditor(${i})">
+          <div class="li-icon">${c._imgData?`<img src="${c._imgData}" style="width:32px;height:32px;object-fit:cover;border-radius:50%">`:c.emoji}</div>
+          <div class="li-info"><div class="li-title">${this.esc(c.name)}</div><div class="li-meta">${c.price===0?'🆓 Gratis':'🪙 '+c.price} · ${RARITY_LABELS[c.rarity]||c.rarity}</div></div>
+          <span class="rarity-badge r-${c.rarity}">${RARITY_LABELS[c.rarity]||c.rarity}</span>
+          <div class="li-actions">${c.id!=='char_sage'?`<button class="btn btn-red btn-sm" onclick="event.stopPropagation();Editor.deleteCharacter(${i})">✕</button>`:''}</div>
+        </div>`).join('')}`;
+  },
+
+  renderCharEditor(idx) {
+    State.selectedC = idx;
+    const c = State.characters[idx];
+    const panel = document.getElementById('c-editor-panel'); if(!panel) return;
+    panel.innerHTML = `
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">✏️ Editar personaje</div><div class="card-sub">ID: ${c.id}</div></div>
+          ${c.id!=='char_sage'?`<button class="btn btn-red btn-sm" onclick="Editor.deleteCharacter(${idx})">✕ Eliminar</button>`:'<span style="font-size:0.75rem;color:var(--text3)">🔒 Inicial</span>'}
+        </div>
+
+        <!-- PREVIEW -->
+        <div style="display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg3);border-radius:var(--r);margin-bottom:18px;border:1px solid var(--border)">
+          <div id="char-preview-emoji" style="font-size:3rem;width:60px;height:60px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            ${c._imgData?`<img src="${c._imgData}" style="width:56px;height:56px;object-fit:cover;border-radius:12px;border:2px solid var(--border2)">`:c.emoji}
+          </div>
+          <div><div id="char-preview-name" style="font-size:1rem;font-weight:800">${this.esc(c.name)}</div>
+          <div id="char-preview-desc" style="font-size:0.8rem;color:var(--text2);margin-top:2px">${this.esc(c.description)}</div>
+          <span class="rarity-badge r-${c.rarity}" id="char-preview-rarity" style="margin-top:6px;display:inline-block">${RARITY_LABELS[c.rarity]}</span></div>
+          <div id="char-preview-color" style="width:32px;height:32px;border-radius:8px;background:${c.color};margin-left:auto;border:2px solid var(--border)"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>Nombre *</label><input id="cf-name" value="${this.esc(c.name)}" oninput="document.getElementById('char-preview-name').textContent=this.value"></div>
+          <div class="field"><label>Rareza</label><select id="cf-rarity" onchange="UI.onRarityChange(this.value)">${RARITIES.map(r=>`<option value="${r}" ${c.rarity===r?'selected':''}>${RARITY_LABELS[r]}</option>`).join('')}</select></div>
+          <div class="field"><label>Precio 🪙</label><input type="number" id="cf-price" value="${c.price}" min="0"><span class="hint">0 = gratis</span></div>
+          <div class="field"><label>Color de acento</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="cf-color" value="${c.color}" style="width:50px;height:36px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer" oninput="document.getElementById('char-preview-color').style.background=this.value">
+              <input type="text" id="cf-color-txt" value="${c.color}" style="flex:1" oninput="document.getElementById('cf-color').value=this.value;document.getElementById('char-preview-color').style.background=this.value">
+            </div>
+          </div>
+          <div class="field form-full"><label>Descripción</label><textarea id="cf-desc" rows="2" oninput="document.getElementById('char-preview-desc').textContent=this.value">${this.esc(c.description)}</textarea></div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="card-title" style="margin-bottom:8px">🖼️ Imagen del personaje</div>
+        <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Subí una imagen PNG/JPG desde tu computadora <strong>o</strong> elegí un emoji.</p>
+
+        <div class="icon-tabs" style="margin-bottom:12px">
+          <button class="icon-tab ${!c._imgData?'active':''}" id="char-tab-emoji" onclick="UI.switchIconTab('char','emoji')">😊 Emoji</button>
+          <button class="icon-tab ${c._imgData?'active':''}"  id="char-tab-img"   onclick="UI.switchIconTab('char','img')">📁 Imagen propia</button>
+        </div>
+
+        <div id="char-panel-emoji" style="${c._imgData?'display:none':''}">
+          <div class="emoji-grid">${EMOJIS.map(em=>`<div class="emoji-opt ${c.emoji===em&&!c._imgData?'selected':''}" onclick="UI.selectEmoji(this,'${em}')">${em}</div>`).join('')}</div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+            <label style="font-size:0.78rem;color:var(--text2)">O escribí directamente:</label>
+            <input id="cf-emoji-input" value="${this.esc(c.emoji)}" style="width:70px;font-size:1.3rem;text-align:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px" oninput="UI.setEmojiDirect(this.value)">
+          </div>
+        </div>
+
+        <div id="char-panel-img" style="${!c._imgData?'display:none':''}">
+          <label class="img-upload-zone" style="cursor:pointer;display:block">
+            <input type="file" accept="image/*" style="display:none" onchange="UI.handleCharImage(event,${idx})">
+            ${c._imgData?`<img src="${c._imgData}" class="upload-preview">`:`<span class="upload-icon">📤</span>`}
+            <span class="upload-label">${c._imgData?'✅ Imagen cargada — clic para cambiar':'Hacé clic para subir tu imagen'}</span>
+            <span class="upload-sub">PNG, JPG, GIF, WebP · Recomendado: 256×256 px</span>
+          </label>
+          ${c._imgData?`<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="UI.clearCharImage(${idx})">🗑️ Quitar imagen</button>`:''}
+          ${c._imgData?`
+          <div style="margin-top:14px">
+            <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:6px">📐 Tamaño de imagen en el juego</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="range" id="cf-img-size" min="24" max="160" value="${c._imgSize||36}" style="flex:1"
+                oninput="document.getElementById('cf-img-size-val').textContent=this.value+'px';document.getElementById('char-preview-emoji').querySelector('img') && (document.getElementById('char-preview-emoji').querySelector('img').style.width=this.value+'px') && (document.getElementById('char-preview-emoji').querySelector('img').style.height=this.value+'px')">
+              <span id="cf-img-size-val" style="font-size:0.78rem;color:var(--text2);width:44px">${c._imgSize||36}px</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:6px">
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=28;document.getElementById('cf-img-size-val').textContent='28px'">Chico</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=36;document.getElementById('cf-img-size-val').textContent='36px'">Normal</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=52;document.getElementById('cf-img-size-val').textContent='52px'">Grande</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=80;document.getElementById('cf-img-size-val').textContent='80px'">Enorme</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=120;document.getElementById('cf-img-size-val').textContent='120px'">Gigante</button>
+              <button class="btn btn-ghost btn-sm" onclick="document.getElementById('cf-img-size').value=160;document.getElementById('cf-img-size-val').textContent='160px'">Máximo</button>
+            </div>
+          </div>`:''}
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="card-title" style="margin-bottom:4px">💬 Frases del personaje</div>
+        <p style="font-size:0.78rem;color:var(--text2);margin-bottom:14px">Escribí las frases. Opcionalmente subí un MP3 para cada una — si hay MP3, se usa en lugar de la voz TTS.</p>
+        ${[
+          {key:'intro',   label:'🎬 Intro (al empezar partida)', color:'var(--blue)'},
+          {key:'correct', label:'✅ Respuesta correcta',          color:'var(--green)'},
+          {key:'wrong',   label:'❌ Respuesta incorrecta',         color:'var(--red)'},
+          {key:'streak',  label:'🔥 Racha de respuestas',          color:'var(--orange)'},
+        ].map(({key,label,color})=>`
+          <div style="margin-bottom:16px">
+            <div class="phrases-title" style="color:${color};font-size:0.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">${label}</div>
+            <div id="phrases-${key}">${(c.phrases[key]||[]).map((p,pi)=>{
+              const audioKey=key+'_'+pi;
+              const hasAudio=!!(c._audioMap&&c._audioMap[audioKey]);
+              return `<div class="phrase-row" style="display:flex;gap:6px;margin-bottom:6px;align-items:center">
+                <input value="${this.esc(p)}" placeholder="Frase ${pi+1}..." style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:0.85rem" id="phrase-${key}-${pi}">
+                <label class="phrase-audio-btn ${hasAudio?'has-audio':''}" title="${hasAudio?'MP3 cargado — clic para cambiar':'Subir MP3 para esta frase'}">
+                  ${hasAudio?'🔊 MP3':'🎤 MP3'}
+                  <input type="file" accept="audio/*" style="display:none" onchange="UI.handlePhraseAudio(event,${idx},'${key}',${pi})">
+                </label>
+                ${hasAudio?`<button class="btn btn-red btn-sm" onclick="UI.clearPhraseAudio(${idx},'${key}',${pi})" title="Quitar MP3">✕</button>`:''}
+                <button class="btn btn-red btn-sm" onclick="this.closest('.phrase-row').remove()">✕</button>
+              </div>`;}).join('')}</div>
+            <button class="phrase-add" onclick="UI.addPhrase('${key}',${idx})">+ Agregar frase</button>
+          </div>`).join('')}
+
+        <div style="margin-top:20px;display:flex;gap:10px">
+          <button class="btn btn-green btn-lg" onclick="UI.saveCharacter(${idx})">💾 Guardar personaje</button>
+        </div>
+      </div>`;
+  },
+
+  switchIconTab(scope, tab) {
+    const showEmoji = tab==='emoji';
+    const ep=document.getElementById(scope+'-panel-emoji'), ip=document.getElementById(scope+'-panel-img');
+    const te=document.getElementById(scope+'-tab-emoji'), ti=document.getElementById(scope+'-tab-img');
+    if(ep) ep.style.display=showEmoji?'':'none';
+    if(ip) ip.style.display=showEmoji?'none':'';
+    if(te) te.classList.toggle('active',showEmoji);
+    if(ti) ti.classList.toggle('active',!showEmoji);
+  },
+
+  selectEmoji(el, emoji) {
+    document.querySelectorAll('#c-editor-panel .emoji-opt').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');
+    const prev=document.getElementById('char-preview-emoji');
+    if(prev) prev.textContent=emoji;
+    const inp=document.getElementById('cf-emoji-input');
+    if(inp) inp.value=emoji;
+  },
+
+  setEmojiDirect(emoji) {
+    const prev=document.getElementById('char-preview-emoji');
+    if(prev) prev.textContent=emoji;
+    document.querySelectorAll('#c-editor-panel .emoji-opt').forEach(e=>e.classList.toggle('selected',e.textContent===emoji));
+  },
+
+  onRarityChange(rarity) {
+    const b=document.getElementById('char-preview-rarity');
+    if(b){b.textContent=RARITY_LABELS[rarity];b.className='rarity-badge r-'+rarity;}
+  },
+
+  addPhrase(key, charIdx) {
+    const c=document.getElementById('phrases-'+key); if(!c) return;
+    const n=c.querySelectorAll('.phrase-row').length;
+    const d=document.createElement('div');
+    d.className='phrase-row';
+    d.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center';
+    d.innerHTML=`<input placeholder="Nueva frase..." style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:0.85rem" id="phrase-${key}-${n}">
+      <label class="phrase-audio-btn" title="Subir MP3 para esta frase">
+        🎤 MP3
+        <input type="file" accept="audio/*" style="display:none" onchange="UI.handlePhraseAudio(event,${charIdx},'${key}',${n})">
+      </label>
+      <button class="btn btn-red btn-sm" onclick="this.closest('.phrase-row').remove()">✕</button>`;
+    c.appendChild(d); d.querySelector('input').focus();
+  },
+
+  getPhrases(key) {
+    const c=document.getElementById('phrases-'+key); if(!c) return [];
+    // Only grab text inputs (not file inputs inside audio labels)
+    return [...c.querySelectorAll('input[type=text], input:not([type])')].map(i=>i.value.trim()).filter(Boolean);
+  },
+
+  // Audio MP3 per phrase
+  handlePhraseAudio(event, charIdx, phraseKey, phraseIdx) {
+    const file = event.target.files[0]; if(!file) return;
+    if(file.size > 5*1024*1024){ this.toast('El MP3 no puede superar 5 MB','error'); return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      const data = e.target.result;
+      if(!State.characters[charIdx]._audioMap) State.characters[charIdx]._audioMap = {};
+      State.characters[charIdx]._audioMap[phraseKey+'_'+phraseIdx] = data;
+      Editor.markModified();
+      // Update the button visual
+      const label = event.target.closest('label');
+      if(label){ label.classList.add('has-audio'); label.childNodes[0].textContent='🔊 MP3 '; }
+      // Add a remove button next to it if not already there
+      const existingX = label?.nextElementSibling;
+      if(existingX && existingX.textContent==='✕' && existingX.classList.contains('btn-red')) {
+        // already there, just update onclick
+        existingX.onclick = ()=>UI.clearPhraseAudio(charIdx,phraseKey,phraseIdx);
+      } else if(label) {
+        const xBtn = document.createElement('button');
+        xBtn.className='btn btn-red btn-sm';
+        xBtn.textContent='✕';
+        xBtn.title='Quitar MP3';
+        xBtn.onclick=()=>UI.clearPhraseAudio(charIdx,phraseKey,phraseIdx);
+        label.insertAdjacentElement('afterend', xBtn);
+      }
+      this.toast(`🔊 MP3 cargado para frase ${phraseIdx+1}`, 'success');
+    };
+    reader.readAsDataURL(file);
+    event.target.value='';
+  },
+
+  clearPhraseAudio(charIdx, phraseKey, phraseIdx) {
+    if(!State.characters[charIdx]._audioMap) return;
+    delete State.characters[charIdx]._audioMap[phraseKey+'_'+phraseIdx];
+    Editor.markModified();
+    this.toast('MP3 eliminado','info');
+    this.renderCharEditor(charIdx);
+  },
+
+  saveCharacter(idx) {
+    const name=document.getElementById('cf-name').value.trim();
+    if(!name){this.toast('El nombre no puede estar vacío','error');return;}
+    const phrases={intro:this.getPhrases('intro'),correct:this.getPhrases('correct'),wrong:this.getPhrases('wrong'),streak:this.getPhrases('streak')};
+    if(!phrases.intro.length||!phrases.correct.length||!phrases.wrong.length){this.toast('Necesitás al menos 1 frase en intro, correcta e incorrecta','error');return;}
+    const emojiInp=document.getElementById('cf-emoji-input');
+    const selEmoji=document.querySelector('#c-editor-panel .emoji-opt.selected');
+    const emoji=(emojiInp?.value)||(selEmoji?.textContent)||State.characters[idx].emoji;
+    // Voice config
+    const voice = {
+      lang:      document.getElementById('cf-voice-lang')?.value  || 'es-ES',
+      voiceName: document.getElementById('cf-voice-name')?.value  || '',
+      rate:      parseFloat(document.getElementById('cf-voice-rate')?.value  || 0.95),
+      pitch:     parseFloat(document.getElementById('cf-voice-pitch')?.value || 1.05),
+      volume:    parseFloat(document.getElementById('cf-voice-vol')?.value   || 1.0),
+    };
+    Editor.saveCharacter(idx,{
+      name,
+      description: document.getElementById('cf-desc').value.trim(),
+      rarity:  document.getElementById('cf-rarity').value,
+      price:   parseInt(document.getElementById('cf-price').value)||0,
+      color:   document.getElementById('cf-color').value,
+      emoji,
+      voice,
+      _imgData:   State.characters[idx]._imgData||null,
+      _imgSize:   parseInt(document.getElementById('cf-img-size')?.value)||36,
+      _audioMap:  State.characters[idx]._audioMap||null,
+      phrases,
+    });
+    this.renderCharList();
+  },
+
+  _readImg(file, cb) {
+    if(!file) return;
+    if(file.size>3*1024*1024){this.toast('La imagen no puede superar 3 MB','error');return;}
+    const r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(file);
+  },
+
+  handleCharImage(event, idx) {
+    this._readImg(event.target.files[0], data=>{
+      State.characters[idx]._imgData=data; Editor.markModified();
+      const prev=document.getElementById('char-preview-emoji');
+      if(prev) prev.innerHTML=`<img src="${data}" style="width:56px;height:56px;object-fit:cover;border-radius:12px;border:2px solid var(--border2)">`;
+      // Update upload zone
+      const zone=event.target.closest('.img-upload-zone');
+      if(zone){let img=zone.querySelector('img.upload-preview');if(!img){img=document.createElement('img');img.className='upload-preview';zone.prepend(img);}img.src=data;const lbl=zone.querySelector('.upload-label');if(lbl)lbl.textContent='✅ Imagen cargada — clic para cambiar';const ico=zone.querySelector('.upload-icon');if(ico)ico.remove();}
+      this.toast('✅ Imagen del personaje cargada','success');
+    });
+  },
+
+  clearCharImage(idx) { State.characters[idx]._imgData=null; Editor.markModified(); this.renderCharEditor(idx); this.toast('Imagen eliminada','info'); },
+
+  // ── SHOP ──────────────────────────────────────────────────
+  renderSPage() {
+    document.getElementById('content').innerHTML=`<div class="split"><div class="split-list" id="s-list-panel"></div><div class="split-editor" id="s-editor-panel"><div class="empty">← Seleccioná un ítem para editarlo</div></div></div>`;
+    this.renderShopList();
+    if(State.selectedS!==null&&State.shop[State.selectedS]) this.renderShopEditor(State.selectedS);
+  },
+
+  renderShopList() {
+    const panel=document.getElementById('s-list-panel'); if(!panel) return;
+    const SL={hints:'💡 Pistas',skips:'⏭️ Saltos',timeFreezes:'❄️ Tiempo',doubleCoins:'🪙 x2',xpBoosts:'⭐ XP',secondChances:'❤️ 2da Op.'};
+    panel.innerHTML=`<button class="btn btn-primary btn-full" style="margin-bottom:10px" onclick="Editor.addShopItem()">➕ Nuevo ítem</button>
+      ${State.shop.map((s,i)=>`
+        <div class="list-item ${State.selectedS===i?'selected':''}" onclick="UI.renderShopEditor(${i})">
+          <div class="li-icon">${s._imgData?`<img src="${s._imgData}" style="width:28px;height:28px;object-fit:cover;border-radius:6px">`:s.icon}</div>
+          <div class="li-info"><div class="li-title">${this.esc(s.name)}</div><div class="li-meta">🪙${s.price} · x${s.quantity} · ${SL[s.subtype]||s.subtype}</div></div>
+          <div class="li-actions"><button class="btn btn-red btn-sm" onclick="event.stopPropagation();Editor.deleteShopItem(${i})">✕</button></div>
+        </div>`).join('')}`;
+  },
+
+  renderShopEditor(idx) {
+    State.selectedS=idx;
+    const s=State.shop[idx];
+    const panel=document.getElementById('s-editor-panel'); if(!panel) return;
+    const SUBTYPES=[{v:'hints',l:'💡 Pistas'},{v:'skips',l:'⏭️ Saltos'},{v:'timeFreezes',l:'❄️ Congelar tiempo'},{v:'doubleCoins',l:'🪙 Monedas x2'},{v:'xpBoosts',l:'⭐ XP x3'},{v:'secondChances',l:'❤️ 2da Oportunidad'}];
+
+    panel.innerHTML=`
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">✏️ Editar ítem</div><div class="card-sub">ID: ${s.id}</div></div>
+          <button class="btn btn-red btn-sm" onclick="Editor.deleteShopItem(${idx})">✕ Eliminar</button>
+        </div>
+
+        <!-- PREVIEW -->
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg3);border-radius:var(--r);margin-bottom:18px;border:1px solid var(--border)">
+          <div id="shop-prev-icon" style="font-size:2rem;width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:${s.color}22;flex-shrink:0">
+            ${s._imgData?`<img src="${s._imgData}" style="width:38px;height:38px;object-fit:cover;border-radius:8px">`:s.icon}
+          </div>
+          <div><div id="shop-prev-name" style="font-weight:800">${this.esc(s.name)}</div><div id="shop-prev-desc" style="font-size:0.8rem;color:var(--text2)">${this.esc(s.description)}</div></div>
+          <div id="shop-prev-price" style="margin-left:auto;font-weight:900;color:var(--gold)">🪙 ${s.price}</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field"><label>Nombre *</label><input id="sf-name" value="${this.esc(s.name)}" oninput="document.getElementById('shop-prev-name').textContent=this.value"></div>
+          <div class="field"><label>Tipo de poder</label><select id="sf-subtype">${SUBTYPES.map(t=>`<option value="${t.v}" ${s.subtype===t.v?'selected':''}>${t.l}</option>`).join('')}</select><span class="hint">Define qué le da al jugador</span></div>
+          <div class="field"><label>Precio 🪙</label><input type="number" id="sf-price" value="${s.price}" min="0" oninput="document.getElementById('shop-prev-price').textContent='🪙 '+this.value"></div>
+          <div class="field"><label>Cantidad</label><input type="number" id="sf-qty" value="${s.quantity}" min="1"><span class="hint">Usos que añade al inventario</span></div>
+          <div class="field form-full"><label>Descripción</label><input id="sf-desc" value="${this.esc(s.description)}" oninput="document.getElementById('shop-prev-desc').textContent=this.value"></div>
+          <div class="field"><label>Color</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="sf-color" value="${s.color}" style="width:46px;height:34px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer">
+              <input type="text" id="sf-color-txt" value="${s.color}" style="flex:1" oninput="document.getElementById('sf-color').value=this.value">
+            </div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="card-title" style="margin-bottom:8px">🖼️ Icono del ítem</div>
+        <div class="icon-tabs" style="margin-bottom:12px">
+          <button class="icon-tab ${!s._imgData?'active':''}" id="shop-tab-emoji" onclick="UI.switchIconTab('shop','emoji')">😊 Emoji</button>
+          <button class="icon-tab ${s._imgData?'active':''}"  id="shop-tab-img"   onclick="UI.switchIconTab('shop','img')">📁 Imagen propia</button>
+        </div>
+
+        <div id="shop-panel-emoji" style="${s._imgData?'display:none':''}">
+          <div class="emoji-grid">${SHOP_EMOJIS.map(em=>`<div class="emoji-opt ${s.icon===em&&!s._imgData?'selected':''}" onclick="UI.selectShopIcon(this,'${em}')">${em}</div>`).join('')}</div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+            <label style="font-size:0.78rem;color:var(--text2)">Emoji personalizado:</label>
+            <input id="sf-icon-input" value="${s.icon}" style="width:70px;font-size:1.3rem;text-align:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px" oninput="UI.selectShopIcon(null,this.value)">
+          </div>
+        </div>
+
+        <div id="shop-panel-img" style="${!s._imgData?'display:none':''}">
+          <label class="img-upload-zone" style="cursor:pointer;display:block">
+            <input type="file" accept="image/*" style="display:none" onchange="UI.handleShopImage(event,${idx})">
+            ${s._imgData?`<img src="${s._imgData}" class="upload-preview">`:`<span class="upload-icon">📤</span>`}
+            <span class="upload-label">${s._imgData?'✅ Imagen cargada — clic para cambiar':'Hacé clic para subir tu imagen'}</span>
+            <span class="upload-sub">PNG, JPG · Recomendado: 128×128 px</span>
+          </label>
+          ${s._imgData?`<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="UI.clearShopImage(${idx})">🗑️ Quitar imagen</button>`:''}
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:10px">
+          <button class="btn btn-green btn-lg" onclick="UI.saveShopItem(${idx})">💾 Guardar ítem</button>
+        </div>
+      </div>`;
+  },
+
+  selectShopIcon(el, icon) {
+    document.querySelectorAll('#s-editor-panel .emoji-opt').forEach(e=>e.classList.remove('selected'));
+    if(el) el.classList.add('selected');
+    const prev=document.getElementById('shop-prev-icon'); if(prev) prev.innerHTML=icon;
+    const inp=document.getElementById('sf-icon-input'); if(inp&&el) inp.value=icon;
+  },
+
+  handleShopImage(event, idx) {
+    this._readImg(event.target.files[0], data=>{
+      State.shop[idx]._imgData=data; Editor.markModified();
+      const prev=document.getElementById('shop-prev-icon');
+      if(prev) prev.innerHTML=`<img src="${data}" style="width:38px;height:38px;object-fit:cover;border-radius:8px">`;
+      const zone=event.target.closest('.img-upload-zone');
+      if(zone){let img=zone.querySelector('img.upload-preview');if(!img){img=document.createElement('img');img.className='upload-preview';zone.prepend(img);}img.src=data;const lbl=zone.querySelector('.upload-label');if(lbl)lbl.textContent='✅ Imagen cargada — clic para cambiar';const ico=zone.querySelector('.upload-icon');if(ico)ico.remove();}
+      this.toast('✅ Imagen del ítem cargada','success');
+    });
+  },
+
+  clearShopImage(idx) { State.shop[idx]._imgData=null; Editor.markModified(); this.renderShopEditor(idx); this.toast('Imagen eliminada','info'); },
+
+  saveShopItem(idx) {
+    const name=document.getElementById('sf-name').value.trim();
+    if(!name){this.toast('El nombre no puede estar vacío','error');return;}
+    const emojiInp=document.getElementById('sf-icon-input');
+    const selIcon=document.querySelector('#s-editor-panel .emoji-opt.selected');
+    const imgData=State.shop[idx]._imgData||null;
+    const icon=imgData?State.shop[idx].icon:((emojiInp?.value)||(selIcon?.textContent)||State.shop[idx].icon);
+    Editor.saveShopItem(idx,{name,description:document.getElementById('sf-desc').value.trim(),subtype:document.getElementById('sf-subtype').value,price:parseInt(document.getElementById('sf-price').value)||0,quantity:parseInt(document.getElementById('sf-qty').value)||1,color:document.getElementById('sf-color').value,icon,_imgData:imgData});
+    this.renderShopList();
+  },
+
+  // ── APARIENCIA ────────────────────────────────────────────
+  renderApariencia() {
+    const ap = State.apariencia || this._extractApariencia();
+    State.apariencia = ap;
+    document.getElementById('content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+      <!-- LEFT -->
+      <div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px">📛 Nombre e identidad</div>
+          <div class="field" style="margin-bottom:12px"><label>Nombre de la app</label><input id="ap-name" value="${this.esc(ap.appName)}" oninput="UI.apPreview()"><span class="hint">Aparece en la pantalla de carga y en el ícono del teléfono</span></div>
+          <div class="field"><label>Subtítulo / tagline</label><input id="ap-sub" value="${this.esc(ap.appSub)}" oninput="UI.apPreview()"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🖼️ Logo de la app</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Subí tu propio logo <strong>o</strong> elegí un emoji.</p>
+          <div class="icon-tabs" style="margin-bottom:12px">
+            <button class="icon-tab ${!ap._logoData?'active':''}" id="ap-tab-emoji" onclick="UI.switchIconTab('ap','emoji')">😊 Emoji</button>
+            <button class="icon-tab ${ap._logoData?'active':''}"  id="ap-tab-img"   onclick="UI.switchIconTab('ap','img')">📁 Imagen propia</button>
+          </div>
+          <div id="ap-panel-emoji" style="${ap._logoData?'display:none':''}">
+            <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+              <label style="font-size:0.78rem;color:var(--text2);white-space:nowrap">Emoji o símbolo:</label>
+              <input id="ap-emoji" value="${this.esc(ap.appEmoji)}" style="width:70px;font-size:1.5rem;text-align:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:6px" oninput="UI.apPreview()">
+            </div>
+            <div class="emoji-grid" style="max-height:130px">
+              ${['🧠','🏆','🎓','💡','🔮','📚','🌟','⚡','🎯','🎲','🧩','🦉','🔬','🌍','💎','🚀','👑','🎪','🦅','🔥'].map(em=>`<div class="emoji-opt ${ap.appEmoji===em&&!ap._logoData?'selected':''}" onclick="document.getElementById('ap-emoji').value='${em}';UI.apPreview();document.querySelectorAll('#ap-panel-emoji .emoji-opt').forEach(e=>e.classList.remove('selected'));this.classList.add('selected')">${em}</div>`).join('')}
+            </div>
+          </div>
+          <div id="ap-panel-img" style="${!ap._logoData?'display:none':''}">
+            <label class="img-upload-zone" style="cursor:pointer;display:block">
+              <input type="file" accept="image/*" style="display:none" onchange="UI.handleApLogo(event)">
+              ${ap._logoData?`<img src="${ap._logoData}" style="width:80px;height:80px;object-fit:contain;border-radius:16px;margin:0 auto 8px;display:block">`:`<span class="upload-icon">🖼️</span>`}
+              <span class="upload-label">${ap._logoData?'✅ Logo cargado — clic para cambiar':'Subí tu logo (PNG con fondo transparente ideal)'}</span>
+              <span class="upload-sub">PNG, SVG, JPG</span>
+            </label>
+            ${ap._logoData?`<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="UI.clearApLogo()">🗑️ Quitar logo</button>`:''}
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:14px">🎨 Colores del tema</div>
+          <div class="field" style="margin-bottom:14px">
+            <label>Color de acento (botones, barras, XP)</label>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+              <input type="color" id="ap-accent" value="${ap.accentColor}" style="width:46px;height:34px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;cursor:pointer" oninput="UI.syncAccent(this.value)">
+              <input type="text" id="ap-accent-txt" value="${ap.accentColor}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-family:var(--font)" oninput="UI.syncAccent(this.value)">
+            </div>
+            <div class="color-swatch-row">${ACCENT_COLORS.map(c=>`<div class="color-swatch ${ap.accentColor===c?'selected':''}" style="background:${c}" onclick="UI.syncAccent('${c}')" title="${c}"></div>`).join('')}</div>
+          </div>
+          <div class="field">
+            <label>Fondo de la app</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              ${BG_PRESETS.map((p,i)=>`
+                <div onclick="UI.setBgPreset('${p.bg}','${p.bg2}')" style="padding:9px 11px;border-radius:var(--r);border:2px solid ${ap.bgColor===p.bg?'var(--blue)':'var(--border)'};cursor:pointer;display:flex;align-items:center;gap:8px;transition:border-color .15s" class="bg-preset-card">
+                  <div style="width:22px;height:22px;border-radius:5px;background:linear-gradient(135deg,${p.bg},${p.bg2});border:1px solid rgba(255,255,255,0.1);flex-shrink:0"></div>
+                  <span style="font-size:0.75rem;font-weight:600;color:var(--text2)">${p.label}</span>
+                </div>`).join('')}
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+              <label style="font-size:0.78rem;color:var(--text2);white-space:nowrap">Personalizado:</label>
+              <input type="color" id="ap-bg" value="${ap.bgColor}" style="width:42px;height:32px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;cursor:pointer" oninput="UI.syncBg(this.value)">
+              <input type="text" id="ap-bg-txt" value="${ap.bgColor}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px;color:var(--text);font-family:var(--font);font-size:0.82rem" oninput="UI.syncBg(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- SPLASH BACKGROUND IMAGE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:6px">🌌 Imagen de fondo — Inicio y Splash</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Se aplica al fondo de la pantalla de carga, el menú principal y la pantalla de resultados. Recomendado: imagen oscura o con poca saturación para que el texto se lea bien.</p>
+          <label class="img-upload-zone" style="cursor:pointer;display:block" id="splash-bg-zone">
+            <input type="file" accept="image/*" style="display:none" onchange="UI.handleBgImage(event,'splash')">
+            ${ap._splashBgData
+              ? `<img src="${ap._splashBgData}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block">`
+              : `<span class="upload-icon">🌌</span>`}
+            <span class="upload-label">${ap._splashBgData ? '✅ Imagen cargada — clic para cambiar' : 'Subí una imagen de fondo'}</span>
+            <span class="upload-sub">JPG, PNG, WebP · Recomendado: 1080×1920 px</span>
+          </label>
+          ${ap._splashBgData ? `<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="UI.clearBgImage('splash')">🗑️ Quitar imagen</button>` : ''}
+          <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+            <label style="font-size:0.78rem;color:var(--text2);white-space:nowrap">Opacidad overlay:</label>
+            <input type="range" id="ap-splash-opacity" min="0" max="90" value="${ap._splashOverlay??60}" style="flex:1" oninput="UI.apPreview()">
+            <span id="ap-splash-opacity-val" style="font-size:0.78rem;color:var(--text2);width:32px">${ap._splashOverlay??60}%</span>
+          </div>
+          <p style="font-size:0.72rem;color:var(--text3);margin-top:4px">El overlay oscuro hace que el texto sea más legible sobre la imagen.</p>
+        </div>
+
+        <!-- GAME BACKGROUND IMAGE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:6px">🎮 Imagen de fondo — Pantalla de juego</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Se aplica al fondo durante las partidas (preguntas, respuestas). Recomendado: imagen oscura o abstracta para no distraer.</p>
+          <label class="img-upload-zone" style="cursor:pointer;display:block" id="game-bg-zone">
+            <input type="file" accept="image/*" style="display:none" onchange="UI.handleBgImage(event,'game')">
+            ${ap._gameBgData
+              ? `<img src="${ap._gameBgData}" style="width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block">`
+              : `<span class="upload-icon">🎮</span>`}
+            <span class="upload-label">${ap._gameBgData ? '✅ Imagen cargada — clic para cambiar' : 'Subí una imagen de fondo'}</span>
+            <span class="upload-sub">JPG, PNG, WebP · Recomendado: 1080×1920 px</span>
+          </label>
+          ${ap._gameBgData ? `<button class="btn btn-red btn-sm" style="margin-top:8px" onclick="UI.clearBgImage('game')">🗑️ Quitar imagen</button>` : ''}
+          <div style="margin-top:10px;display:flex;align-items:center;gap:10px">
+            <label style="font-size:0.78rem;color:var(--text2);white-space:nowrap">Opacidad overlay:</label>
+            <input type="range" id="ap-game-opacity" min="0" max="90" value="${ap._gameOverlay??70}" style="flex:1" oninput="UI.apPreview()">
+            <span id="ap-game-opacity-val" style="font-size:0.78rem;color:var(--text2);width:32px">${ap._gameOverlay??70}%</span>
+          </div>
+          <p style="font-size:0.72rem;color:var(--text3);margin-top:4px">Overlay más alto = imagen más oscura = mejor legibilidad.</p>
+        </div>
+
+        <!-- SOUND OF BACKGROUND -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🎵 Música de fondo (BGM)</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:10px">Subí un MP3 desde tu PC. Se embebe dentro del juego y funciona sin internet.</p>
+          <div id="bgm-drop-zone" onclick="document.getElementById('bgm-file-input').click()" style="border:2px dashed var(--border);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:10px"
+            ondragover="event.preventDefault();this.style.borderColor='var(--blue)'"
+            ondragleave="this.style.borderColor='var(--border)'"
+            ondrop="UI.handleMp3Drop(event)">
+            <div style="font-size:2rem;margin-bottom:4px">🎵</div>
+            <div id="bgm-drop-label" style="font-size:0.82rem;color:var(--text2)">Hacé clic o arrastrá un MP3 acá</div>
+            <div id="bgm-file-name" style="font-size:0.75rem;color:var(--blue);margin-top:4px">${ap._bgmMp3Data?'✓ MP3 cargado desde el juego':''}</div>
+          </div>
+          <input type="file" id="bgm-file-input" accept="audio/mpeg,audio/mp3,.mp3" style="display:none" onchange="UI.handleMp3File(this.files[0])">
+          <div id="bgm-mp3-loaded" style="display:${ap._bgmMp3Data?'':'none'}">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+              <button class="btn btn-ghost btn-sm" onclick="UI.previewMp3()">▶ Previsualizar</button>
+              <button class="btn btn-ghost btn-sm" onclick="UI.stopMp3Preview()">■ Detener</button>
+              <button class="btn btn-ghost btn-sm" style="color:#ff4757" onclick="UI.clearMp3()">🗑 Quitar MP3</button>
+            </div>
+          </div>
+          <div id="bgm-mp3-none" style="display:${ap._bgmMp3Data?'none':''}">
+            <p style="font-size:0.75rem;color:var(--text2)">⚠️ Sin MP3 — el juego usará la melodía por defecto.</p>
+          </div>
+        </div>
+
+        <!-- TAB EMOJIS -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🗂️ Íconos de las pestañas de navegación</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:14px">Subí una imagen PNG/JPG para cada pestaña. Se embebe en el juego.</p>
+          ${[
+            {screen:'characters', label:'Personajes'},
+            {screen:'shop',       label:'Tienda'},
+            {screen:'inventory',  label:'Inventario'},
+            {screen:'stats',      label:'Stats'},
+          ].map(t => {
+            const scope = 'navtab-'+t.screen;
+            const savedImg = ap._tabImgs?.[t.screen] || null;
+            return `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+            <div id="${scope}-preview" style="width:40px;height:40px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.2rem;overflow:hidden;flex-shrink:0">
+              ${savedImg ? `<img src="${savedImg}" style="width:34px;height:34px;object-fit:contain">` : '🖼️'}
+            </div>
+            <div style="flex:1">
+              <div style="font-size:0.85rem;font-weight:700;margin-bottom:6px">${t.label}</div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <label style="cursor:pointer">
+                  <input type="file" id="${scope}-file" accept="image/*" style="display:none" onchange="UI.navTabLoadImg('${t.screen}','${scope}',this.files[0])">
+                  <span class="btn btn-ghost btn-sm">📁 Subir PNG/JPG</span>
+                </label>
+                ${savedImg ? `<button class="btn btn-ghost btn-sm" style="color:#ff4757" onclick="UI.navTabClearImg('${t.screen}','${scope}')">🗑 Quitar</button>` : ''}
+                ${savedImg ? `<span style="font-size:0.72rem;color:var(--text2)">✓ Imagen cargada</span>` : `<span style="font-size:0.72rem;color:var(--text3)">Sin imagen</span>`}
+              </div>
+            </div>
+          </div>`;
+          }).join('')}
+          <div style="margin-top:6px;padding-top:10px;border-top:1px solid var(--border)">
+            <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:4px">📐 Tamaño de los íconos de pestaña (px)</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="range" id="ap-nav-tab-icon-size" min="12" max="120" value="${ap._tabIconSize||22}" style="flex:1"
+                oninput="document.getElementById('ap-nav-tab-icon-size-val').textContent=this.value+'px'">
+              <span id="ap-nav-tab-icon-size-val" style="font-size:0.78rem;color:var(--text2);width:44px">${ap._tabIconSize||22}px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLOR DE TEXTO UNIFICADO -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🔤 Color de texto</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Estos colores afectan <strong>todo el texto del juego</strong>.</p>
+          <div style="display:grid;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:0.8rem;font-weight:700;flex:1">Texto principal</label>
+              <input type="color" id="ap-text-main" value="${ap._textMain||'#E8E8FF'}" style="width:36px;height:30px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:1px;background:none">
+              <span style="font-size:0.72rem;color:var(--text3)">— Titulos, nombres, preguntas</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:0.8rem;font-weight:700;flex:1">Texto secundario</label>
+              <input type="color" id="ap-text-sec" value="${ap._textSec||'#9999CC'}" style="width:36px;height:30px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:1px;background:none">
+              <span style="font-size:0.72rem;color:var(--text3)">— Subtítulos, descripciones</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:0.8rem;font-weight:700;flex:1">Texto de pregunta</label>
+              <input type="color" id="ap-text-question" value="${ap._textQuestion||ap._qColors?.textColor||'#E8E8FF'}" style="width:36px;height:30px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:1px;background:none">
+              <span style="font-size:0.72rem;color:var(--text3)">— Card de la pregunta</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <label style="font-size:0.8rem;font-weight:700;flex:1">Texto de respuesta</label>
+              <input type="color" id="ap-text-answer" value="${ap._textAnswer||ap._qColors?.ansText||'#E8E8FF'}" style="width:36px;height:30px;border:1px solid var(--border);border-radius:6px;cursor:pointer;padding:1px;background:none">
+              <span style="font-size:0.72rem;color:var(--text3)">— Botones de respuesta</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIFFICULTIES -->
+        <div class="card" style="margin-top:14px">
+
+          <div class="card-title" style="margin-bottom:8px">🎮 Modos de dificultad</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:14px">Personalizá el nombre, emoji, descripción y recompensa de cada modo.</p>
+          ${['easy','medium','hard'].map(m=>{
+            const colors={easy:'var(--easy)',medium:'var(--medium)',hard:'var(--hard)'};
+            const md=ap._modes?.[m]||{};
+            return `
+          <div style="margin-bottom:16px;padding:12px;border-radius:10px;border:1px solid var(--border);border-left:4px solid ${colors[m]}">
+            <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+              <div style="flex:0 0 auto">
+                <label style="font-size:0.72rem;color:var(--text2);display:block;margin-bottom:4px">Emoji</label>
+                <input id="mode-icon-${m}" value="${md.icon||''}" style="width:54px;font-size:1.5rem;text-align:center;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:5px">
+              </div>
+              <div style="flex:1;min-width:120px">
+                <label style="font-size:0.72rem;color:var(--text2);display:block;margin-bottom:4px">Nombre</label>
+                <input id="mode-name-${m}" value="${md.name||''}" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text);font-family:var(--font);font-size:0.88rem">
+              </div>
+              <div style="flex:0 0 auto">
+                <label style="font-size:0.72rem;color:var(--text2);display:block;margin-bottom:4px">Recompensa</label>
+                <input id="mode-reward-${m}" value="${md.reward||''}" style="width:80px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 8px;color:var(--gold);font-family:var(--font);font-size:0.85rem;font-weight:700">
+              </div>
+            </div>
+            <div style="margin-top:8px">
+              <label style="font-size:0.72rem;color:var(--text2);display:block;margin-bottom:4px">Descripción</label>
+              <input id="mode-desc-${m}" value="${md.desc||''}" style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;color:var(--text2);font-family:var(--font);font-size:0.82rem">
+            </div>
+          </div>`;
+          }).join('')}
+        </div>
+
+        <!-- COIN IMAGE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🪙 Ícono de moneda</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:10px">Reemplazá el emoji 🪙 por tu propio PNG/JPG en todo el juego.</p>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+            <div id="coin-preview" style="width:40px;height:40px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem">
+              ${ap._coinImgData?`<img src="${ap._coinImgData}" style="width:32px;height:32px;object-fit:contain">`:'🪙'}
+            </div>
+            <div>
+              <label style="cursor:pointer">
+                <input type="file" accept="image/*" style="display:none" onchange="UI.loadCoinImg(this.files[0])">
+                <span class="btn btn-ghost btn-sm">📁 Subir imagen de moneda</span>
+              </label>
+              ${ap._coinImgData?`<button class="btn btn-ghost btn-sm" style="color:#ff4757;margin-left:6px" onclick="UI.clearCoinImg()">🗑 Quitar</button>`:''}
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY REWARD ICON -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🎁 Recompensas diarias</div>
+          <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+            <div>
+              <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:6px">Ícono de recompensa</label>
+              <div style="display:flex;gap:10px;align-items:center">
+                <div id="daily-icon-preview" style="width:48px;height:48px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:2rem">
+                  ${ap._dailyImgData?`<img src="${ap._dailyImgData}" style="width:40px;height:40px;object-fit:contain">`:'🎁'}
+                </div>
+                <div>
+                  <label style="cursor:pointer;display:block;margin-bottom:4px">
+                    <input type="file" accept="image/*" style="display:none" onchange="UI.loadDailyImg(this.files[0])">
+                    <span class="btn btn-ghost btn-sm">📁 Subir imagen</span>
+                  </label>
+                  ${ap._dailyImgData?`<button class="btn btn-ghost btn-sm" style="color:#ff4757" onclick="UI.clearDailyImg()">🗑 Quitar</button>`:''}
+                </div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:160px">
+              <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:6px">Color puntos de racha</label>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="color" id="ap-streak-dot-color" value="${ap._streakDotColor||'#FFD700'}" style="width:38px;height:32px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer">
+                <input type="text" id="ap-streak-dot-txt" value="${ap._streakDotColor||'#FFD700'}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 8px;color:var(--text);font-family:var(--font);font-size:0.82rem" oninput="document.getElementById('ap-streak-dot-color').value=this.value">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUESTION & ANSWER COLORS -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:12px">🎨 Colores de pregunta y respuestas</div>
+          ${[
+            {id:'ap-q-card-bg',      label:'Fondo del card de pregunta', val: ap._qColors?.cardBg    || '#1E1E40'},
+            {id:'ap-q-card-border',  label:'Borde del card',             val: ap._qColors?.cardBorder|| '#2A2A55'},
+            {id:'ap-q-cat-color',    label:'Color de categoría',         val: ap._qColors?.catColor  || '#5555AA'},
+            {id:'ap-ans-bg',         label:'Fondo de respuesta',         val: ap._qColors?.ansBg     || '#1E1E40'},
+            {id:'ap-ans-border',     label:'Borde de respuesta',         val: ap._qColors?.ansBorder || '#2A2A55'},
+            {id:'ap-ans-correct',    label:'Color ✓ Correcta',           val: ap._qColors?.correct   || '#00E676'},
+            {id:'ap-ans-wrong',      label:'Color ✗ Incorrecta',         val: ap._qColors?.wrong     || '#FF1744'},
+            {id:'ap-progress-color', label:'Color barra de progreso',    val: ap._qColors?.progress  || '#2979FF'},
+          ].map(f=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <input type="color" id="${f.id}" value="${f.val}" style="width:36px;height:28px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer;flex-shrink:0">
+            <label style="font-size:0.8rem;color:var(--text2)">${f.label}</label>
+          </div>`).join('')}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+            <button class="btn btn-ghost btn-sm" onclick="UI.applyQPreset('dark')">🌑 Oscuro (default)</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.applyQPreset('light')">☀️ Claro</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.applyQPreset('blue')">💙 Azul</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.applyQPreset('purple')">💜 Púrpura</button>
+          </div>
+        </div>
+
+
+        <!-- CHAR PORTRAIT SIZE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🖼️ Tamaño del personaje (retrato)</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:12px">Controlá las dimensiones del personaje PNG en el menú principal y en pantalla de personajes.</p>
+          ${[
+            {id:'ap-char-w', label:'Ancho (px)', min:60, max:400, val:ap._charSize?.w||80, suffix:'px'},
+            {id:'ap-char-h', label:'Alto (px)',  min:60, max:700, val:ap._charSize?.h||100, suffix:'px'},
+          ].map(f=>`
+          <div style="margin-bottom:10px">
+            <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:4px">${f.label}</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="range" id="${f.id}" min="${f.min}" max="${f.max}" value="${f.val}" style="flex:1"
+                oninput="document.getElementById('${f.id}-val').textContent=this.value+'${f.suffix}'">
+              <span id="${f.id}-val" style="font-size:0.78rem;color:var(--text2);width:52px">${f.val}${f.suffix}</span>
+            </div>
+          </div>`).join('')}
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="btn btn-ghost btn-sm" onclick="UI.setCharSize(80,100)">Compacto</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.setCharSize(120,160)">Mediano</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.setCharSize(180,280)">Grande</button>
+            <button class="btn btn-ghost btn-sm" onclick="UI.setCharSize(273,544)">Vertical</button>
+          </div>
+          <div style="margin-top:10px">
+            <label style="font-size:0.78rem;color:var(--text2);display:block;margin-bottom:4px">Tamaño íconos pestañas (px)</label>
+            <div style="display:flex;gap:10px;align-items:center">
+              <input type="range" id="ap-nav-icon-size" min="20" max="120" value="${ap._navIconSize||32}" style="flex:1"
+                oninput="document.getElementById('ap-nav-icon-size-val').textContent=this.value+'px'">
+              <span id="ap-nav-icon-size-val" style="font-size:0.78rem;color:var(--text2);width:44px">${ap._navIconSize||32}px</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GLOBAL CARDS COLOR + IMAGE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🖼️ Imagen de fondo — botones de navegación (.nav-btn)</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:10px">Subí un PNG para usar como fondo en los cuatro botones de navegación (Personajes, Tienda, Inventario, Stats).</p>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px">
+            <div id="nav-btn-img-preview" style="width:56px;height:48px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.4rem;overflow:hidden;flex-shrink:0">
+              ${ap._navBtnImgData?`<img src="${ap._navBtnImgData}" style="width:100%;height:100%;object-fit:cover;border-radius:7px">`:'🖼️'}
+            </div>
+            <div>
+              <label style="cursor:pointer;display:block;margin-bottom:6px">
+                <input type="file" accept="image/png,image/jpeg,image/webp" style="display:none" onchange="UI.loadNavBtnImg(this.files[0])">
+                <span class="btn btn-ghost btn-sm">📁 Subir PNG</span>
+              </label>
+              ${ap._navBtnImgData?`<button class="btn btn-ghost btn-sm" style="color:#ff4757" onclick="UI.clearNavBtnImg()">🗑 Quitar</button>`:''}
+              <span style="font-size:0.72rem;color:var(--text${ap._navBtnImgData?'2':'3'})">${ap._navBtnImgData?'✓ Imagen cargada':'Sin imagen'}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- GLOBAL CARDS COLOR + IMAGE -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🃏 Cards globales</div>
+          <div style="display:flex;gap:10px;margin-bottom:12px">
+            <div style="flex:1">
+              <label style="font-size:0.75rem;color:var(--text2);display:block;margin-bottom:4px">Color fondo</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="ap-card-bg" value="${ap._cardColors?.bg||'#1E1E40'}" style="width:36px;height:28px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer">
+                <input type="text" id="ap-card-bg-txt" value="${ap._cardColors?.bg||'#1E1E40'}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:var(--text);font-family:var(--font);font-size:0.78rem" oninput="document.getElementById('ap-card-bg').value=this.value">
+              </div>
+            </div>
+            <div style="flex:1">
+              <label style="font-size:0.75rem;color:var(--text2);display:block;margin-bottom:4px">Color borde</label>
+              <div style="display:flex;gap:6px;align-items:center">
+                <input type="color" id="ap-card-border" value="${ap._cardColors?.border||'#2A2A55'}" style="width:36px;height:28px;padding:2px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;cursor:pointer">
+                <input type="text" id="ap-card-border-txt" value="${ap._cardColors?.border||'#2A2A55'}" style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:6px 8px;color:var(--text);font-family:var(--font);font-size:0.78rem" oninput="document.getElementById('ap-card-border').value=this.value">
+              </div>
+            </div>
+          </div>
+          <p style="font-size:0.75rem;color:var(--text2);margin-bottom:8px">Imagen de fondo por tipo de card:</p>
+          ${[
+            {key:'cardImgModes',    label:'Modos de juego (Fácil/Experto/Erudito)'},
+            {key:'cardImgShop',     label:'Tienda (items y personajes)'},
+            {key:'cardImgChars',    label:'Lista de personajes'},
+            {key:'cardImgInv',      label:'Inventario'},
+            {key:'cardImgQuestion', label:'Card de pregunta'},
+            {key:'cardImgAnswer',   label:'Botones de respuesta'},
+            {key:'cardImgSpeaker',  label:'Burbuja del personaje hablante'},
+            {key:'cardImgResult',   label:'Cards de resultado (correctas/monedas/XP)'},
+            {key:'cardImgStats',    label:'Filas de estadísticas'},
+            {key:'cardImgHome',     label:'Card del personaje en menú'},
+          ].map(t => {
+            const imgData = ap._cardImgs?.[t.key] || null;
+            return `
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div style="width:44px;height:36px;border-radius:6px;border:1px solid var(--border);overflow:hidden;background:var(--bg2);flex-shrink:0">
+              ${imgData ? `<img src="${imgData}" style="width:100%;height:100%;object-fit:cover">` : `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:1rem;color:var(--text3)">🖼</div>`}
+            </div>
+            <div style="flex:1;font-size:0.78rem;color:var(--text2)">${t.label}</div>
+            <label style="cursor:pointer;flex-shrink:0">
+              <input type="file" accept="image/*" style="display:none" onchange="UI.loadCardTypeImg('${t.key}',this.files[0])">
+              <span class="btn btn-ghost btn-sm" style="font-size:0.72rem">📁</span>
+            </label>
+            ${imgData ? `<button class="btn btn-ghost btn-sm" style="color:#ff4757;font-size:0.72rem;flex-shrink:0" onclick="UI.clearCardTypeImg('${t.key}')">🗑</button>` : ''}
+          </div>`;
+          }).join('')}
+        </div>
+
+        <!-- VIDEO INTRO -->
+        <div class="card" style="margin-top:14px">
+          <div class="card-title" style="margin-bottom:8px">🎬 Video de introducción</div>
+          <p style="font-size:0.78rem;color:var(--text2);margin-bottom:10px">Se reproduce antes de la pantalla de carga. Puede ser vertical u horizontal. Se embebe en el juego.</p>
+          <div id="video-drop-zone" onclick="document.getElementById('video-file-input').click()" style="border:2px dashed var(--border);border-radius:10px;padding:20px 16px;text-align:center;cursor:pointer;transition:border-color .2s;margin-bottom:10px"
+            ondragover="event.preventDefault();this.style.borderColor='var(--blue)'"
+            ondragleave="this.style.borderColor='var(--border)'"
+            ondrop="UI.handleVideoDropIntro(event)">
+            <div style="font-size:2rem;margin-bottom:4px">🎬</div>
+            <div style="font-size:0.82rem;color:var(--text2)">${ap._videoIntroData ? '✓ Video cargado' : 'Hacé clic o arrastrá un MP4/WebM/MOV acá'}</div>
+          </div>
+          <input type="file" id="video-file-input" accept="video/*" style="display:none" onchange="UI.loadVideoIntro(this.files[0])">
+          <div id="video-intro-loaded" style="display:${ap._videoIntroData?'':'none'}">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="UI.previewVideoIntro()">▶ Previsualizar</button>
+              <button class="btn btn-ghost btn-sm" onclick="UI.stopVideoIntro()">■ Detener</button>
+              <button class="btn btn-ghost btn-sm" style="color:#ff4757" onclick="UI.clearVideoIntro()">🗑 Quitar video</button>
+            </div>
+          </div>
+          <p style="font-size:0.72rem;color:var(--text3);margin-top:8px">⚠️ Limit: 30MB. Archivos grandes aumentan el peso del juego.</p>
+        </div>
+
+        <button class="btn btn-green btn-full btn-lg" style="margin-top:16px" onclick="UI.saveApariencia()">✅ Aplicar cambios</button>
+        <p style="font-size:0.75rem;color:var(--text3);text-align:center;margin-top:8px">Después de aplicar, hacé clic en "💾 Guardar juego" para exportar.</p>
+      </div>
+
+      <!-- RIGHT: PREVIEW -->
+      <div style="position:sticky;top:0">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">👁️ Vista previa en tiempo real</div>
+          <div style="max-width:250px;margin:0 auto">
+            <div id="ap-preview-phone" style="background:${ap.bgColor};border-radius:26px;padding:18px 14px;border:3px solid #333;box-shadow:0 12px 40px rgba(0,0,0,0.5);position:relative;overflow:hidden">
+              <!-- BG image layer -->
+              <div id="ap-prev-bgimg" style="position:absolute;inset:0;border-radius:23px;background-size:cover;background-position:center;${ap._splashBgData?`background-image:url('${ap._splashBgData}');`:''}pointer-events:none;z-index:0"></div>
+              <!-- Overlay -->
+              <div id="ap-prev-overlay" style="position:absolute;inset:0;border-radius:23px;background:rgba(0,0,0,${((ap._splashOverlay??60)/100).toFixed(2)});pointer-events:none;z-index:1"></div>
+              <!-- Content -->
+              <div style="position:relative;z-index:2">
+              <div style="display:flex;justify-content:space-between;font-size:0.6rem;color:rgba(255,255,255,0.3);margin-bottom:14px"><span>9:41</span><span>●●●</span></div>
+              <div style="text-align:center;padding:16px 0 12px">
+                <div id="ap-prev-logo" style="font-size:3.2rem;margin-bottom:6px;line-height:1">${ap._logoData?`<img src="${ap._logoData}" style="width:72px;height:72px;object-fit:contain;border-radius:18px">`:ap.appEmoji}</div>
+                <div id="ap-prev-title" style="font-size:1.3rem;font-weight:900;color:${ap.accentColor};letter-spacing:-0.5px">${this.esc(ap.appName)}</div>
+                <div id="ap-prev-sub" style="font-size:0.6rem;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin-top:3px">${this.esc(ap.appSub)}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px">
+                <div id="ap-prev-btn1" style="background:${ap.accentColor};border-radius:10px;padding:10px;text-align:center;font-size:0.75rem;font-weight:800;color:white">🌱 Fácil</div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center;font-size:0.75rem;color:rgba(255,255,255,0.4)">🧠 Cerebrito</div>
+                <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px;text-align:center;font-size:0.75rem;color:rgba(255,255,255,0.4)">🔥 Erudito</div>
+              </div>
+              <div style="margin-top:14px">
+                <div style="display:flex;justify-content:space-between;font-size:0.58rem;color:rgba(255,255,255,0.25);margin-bottom:3px"><span>Nivel 1</span><span>100 XP</span></div>
+                <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px"><div id="ap-prev-xpbar" style="width:35%;height:100%;background:${ap.accentColor};border-radius:2px"></div></div>
+              </div>
+              </div><!-- /z-index content -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    // Restore MP3 state if one was previously loaded
+    if (ap._bgmMp3Data) {
+      this._bgmMp3Data = ap._bgmMp3Data;
+      const loadedEl = document.getElementById('bgm-mp3-loaded');
+      const noneEl   = document.getElementById('bgm-mp3-none');
+      const nameEl   = document.getElementById('bgm-file-name');
+      if (loadedEl) loadedEl.style.display = '';
+      if (noneEl)   noneEl.style.display = 'none';
+      if (nameEl)   nameEl.textContent = '✓ MP3 cargado desde el juego';
+    }
+    // Restore tab image data from ap state
+    if (ap._tabImgs) {
+      if (!this._tabImgData) this._tabImgData = {};
+      Object.assign(this._tabImgData, ap._tabImgs);
+    }
+  },
+
+  _extractApariencia() {
+    const html=State.raw||'';
+    const titleM=html.match(/<title>([^<]*)<\/title>/); const appName=titleM?titleM[1].trim():'TriviaQuest';
+    const blueM=html.match(/--blue:\s*([^;\n]+)/); const accentColor=blueM?blueM[1].trim():'#2979FF';
+    const bgM=html.match(/--bg:\s*([^;\n]+)/); const bgColor=bgM?bgM[1].trim():'#0D0D1A';
+    const splashM=html.match(/data-splash-bg="(data:[^"]*)"/); const _splashBgData=splashM?splashM[1]:null;
+    const gameM=html.match(/data-game-bg="(data:[^"]*)"/);     const _gameBgData=gameM?gameM[1]:null;
+    const splashOpM=html.match(/--splash-overlay-op:\s*([\d.]+)/); const _splashOverlay=splashOpM?Math.round(parseFloat(splashOpM[1])*100):60;
+    const gameOpM=html.match(/--game-overlay-op:\s*([\d.]+)/);   const _gameOverlay=gameOpM?Math.round(parseFloat(gameOpM[1])*100):70;
+    // BGM MP3
+    const mp3M=html.match(/<audio id="bgm-audio-el" src="(data:audio[^"]+)"/); const _bgmMp3Data=mp3M?mp3M[1]:null;
+    // Coin image
+    const coinM=html.match(/<span id="coin-img-data"[^>]*data-src="(data:[^"]+)"/); const _coinImgData=coinM?coinM[1]:null;
+    // Daily reward image
+    const dailyM=html.match(/<span id="daily-reward-img-data"[^>]*data-src="(data:[^"]+)"/); const _dailyImgData=dailyM?dailyM[1]:null;
+    // Card image
+    const cardImgM=html.match(/--card-img:\s*url\(['"]?(data:[^'")\s]+)['"]?\)/); const _cardImgData=cardImgM?cardImgM[1]:null;
+    // Per-type card images
+    const _cardImgs={};
+    const cardImgKeys={cardImgModes:'card-img-modes',cardImgShop:'card-img-shop',cardImgChars:'card-img-chars',cardImgInv:'card-img-inv',cardImgQuestion:'card-img-question',cardImgAnswer:'card-img-answer',cardImgSpeaker:'card-img-speaker',cardImgResult:'card-img-result',cardImgStats:'card-img-stats',cardImgHome:'card-img-home'};
+    Object.entries(cardImgKeys).forEach(([k,v])=>{
+      const m=html.match(new RegExp('--'+v+':\\s*url\\([\'"]?(data:[^\'"\\)\\s]+)[\'"]?\\)'));
+      if(m) _cardImgs[k]=m[1];
+    });
+    // Card colors
+    const cardBgM=html.match(/--card-bg:\s*([^;]+);/); const cardBorderM=html.match(/--card-border:\s*([^;]+);/);
+    const _cardColors={ bg: cardBgM?cardBgM[1].trim():'#1E1E40', border: cardBorderM?cardBorderM[1].trim():'#2A2A55' };
+    // Char portrait size
+    const charWM=html.match(/--char-home-w:\s*([^;]+);/); const charHM=html.match(/--char-home-h:\s*([^;]+);/);
+    const _charSize={ w: charWM?parseInt(charWM[1]):80, h: charHM?parseInt(charHM[1]):100 };
+    // Nav icon size
+    const navIconM=html.match(/--nav-icon-size:\s*([^;]+);/); const _navIconSize=navIconM?parseInt(navIconM[1]):32;
+    // Nav tab uploaded image size
+    const tabIconSizeM=html.match(/--nav-tab-icon-size:\s*([^;]+);/); const _tabIconSize=tabIconSizeM?parseInt(tabIconSizeM[1]):22;
+    // Nav btn background image
+    const navBtnImgM=html.match(/--nav-btn-bg-img:\s*url\(['"']?(data:[^'")\s]+)['"']?\)/); const _navBtnImgData=navBtnImgM?navBtnImgM[1]:null;
+
+    // Unified text colors
+    const textMainM=html.match(/--text:[ \t]*([^;\n]+)/); const _textMain=textMainM?textMainM[1].trim():'#E8E8FF';
+    const textSecM=html.match(/--text2:[ \t]*([^;\n]+)/); const _textSec=textSecM?textSecM[1].trim():'#9999CC';
+    const textQM=html.match(/--q-text-color:\s*([^;\n]+)/); const _textQuestion=textQM?textQM[1].trim().replace(/var\([^)]+\)/,'#E8E8FF'):'#E8E8FF';
+    const textAM=html.match(/--ans-text:\s*([^;\n]+)/);    const _textAnswer=textAM?textAM[1].trim().replace(/var\([^)]+\)/,'#E8E8FF'):'#E8E8FF';
+
+    // Editable labels
+    const _labels={};
+    const labelIds=['lbl-home-greeting','lbl-daily-title','lbl-daily-sub','lbl-modes-title','lbl-nav-chars','lbl-nav-shop','lbl-nav-inv','lbl-nav-stats','lbl-screen-shop','lbl-screen-inv','lbl-screen-stats','lbl-inv-sub'];
+    labelIds.forEach(id=>{
+      const m=html.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`));
+      if(m) _labels[id]=m[1];
+    });
+    // Video intro
+    const videoM=html.match(/<video id="intro-video"[^>]*>\s*<\/video>/s); // check by src attr
+    const videoSrcM=html.match(/id="intro-video"[^>]*src="(data:video[^"]+)"/); const _videoIntroData=videoSrcM?videoSrcM[1]:null;
+    // Q/A colors from CSS vars
+    const _qColors={};
+    const cssVarMap = { cardBg:'--q-card-bg', cardBorder:'--q-card-border', catColor:'--q-category-color', textColor:'--q-text-color', ansBg:'--ans-bg', ansBorder:'--ans-border', ansText:'--ans-text', correct:'--ans-correct-border', wrong:'--ans-wrong-border', progress:'--progress-bar-color' };
+    Object.entries(cssVarMap).forEach(([k,v]) => {
+      const escaped = v.replace(/[-]/g, '\\-');
+      const m=html.match(new RegExp(escaped+':\\s*([^;\\n]+)'));
+      if(m) _qColors[k]=m[1].trim();
+    });
+    // Streak dot color
+    const sdM=html.match(/--streak-dot-color:\s*([^;\n]+)/); const _streakDotColor=sdM?sdM[1].trim():'#FFD700';
+    // Tab emojis and images
+    const _tabEmojis={}, _tabImgs={};
+    ['characters','shop','inventory','stats'].forEach(screen=>{
+      // Check for img tag first
+      const imgM=html.match(new RegExp(`onclick="Game\\.showScreen\\('${screen}'\\)"[\\s\\S]*?<span class="nav-icon"><img[^>]+src="([^"]+)"[^>]*>`));
+      if(imgM){ _tabImgs[screen]=imgM[1]; _tabEmojis[screen]=''; }
+      else {
+        const m=html.match(new RegExp(`onclick="Game\\.showScreen\\('${screen}'\\)"[\\s\\S]*?<span class="nav-icon">([^<]+)<\\/span>`));
+        _tabEmojis[screen]=m?m[1].trim():{characters:'👤',shop:'🏪',inventory:'🎒',stats:'📊'}[screen];
+      }
+    });
+    // Difficulty mode data
+    const _modes={};
+    ['easy','medium','hard'].forEach(m=>{
+      const iconM=html.match(new RegExp(`data-mode-icon="${m}">([^<]+)<`));
+      const nameM=html.match(new RegExp(`data-mode-name="${m}">([^<]+)<`));
+      const descM=html.match(new RegExp(`data-mode-desc="${m}">([^<]+)<`));
+      const rewM =html.match(new RegExp(`data-mode-reward="${m}">([^<]+)<`));
+      _modes[m]={
+        icon: iconM?iconM[1]:{easy:'🌱',medium:'🧠',hard:'🔥'}[m],
+        name: nameM?nameM[1]:{easy:'Fácil',medium:'Cerebrito',hard:'Erudito'}[m],
+        desc: descM?descM[1]:{easy:'10 preguntas · 30s cada una',medium:'10 preguntas · 20s cada una',hard:'10 preguntas · 15s cada una'}[m],
+        reward: rewM?rewM[1]:{easy:'+10🪙',medium:'+25🪙',hard:'+50🪙'}[m],
+      };
+    });
+    return {appName,appSub:'El desafío del conocimiento',appEmoji:'🧠',_logoData:null,_splashBgData,_gameBgData,accentColor,bgColor,_bg2:null,_splashOverlay,_gameOverlay,_bgmMp3Data,_tabEmojis,_tabImgs,_tabIconSize,_modes,_coinImgData,_dailyImgData,_qColors,_streakDotColor,_cardImgData,_cardColors,_cardImgs,_charSize,_navIconSize,_navBtnImgData,_textMain,_textSec,_textQuestion,_textAnswer,_labels,_videoIntroData};
+  },
+
+  apPreview() {
+    const name=document.getElementById('ap-name')?.value||'TriviaQuest';
+    const sub=document.getElementById('ap-sub')?.value||'';
+    const accent=document.getElementById('ap-accent')?.value||'#2979FF';
+    const bg=document.getElementById('ap-bg')?.value||'#0D0D1A';
+    const emoji=document.getElementById('ap-emoji')?.value||'🧠';
+    const logo=State.apariencia?._logoData;
+    const splashBg=State.apariencia?._splashBgData;
+    const splashOp=parseInt(document.getElementById('ap-splash-opacity')?.value??60);
+    const gameOp=parseInt(document.getElementById('ap-game-opacity')?.value??70);
+
+    // Sync opacity labels
+    const splashLbl=document.getElementById('ap-splash-opacity-val'); if(splashLbl) splashLbl.textContent=splashOp+'%';
+    const gameLbl=document.getElementById('ap-game-opacity-val');     if(gameLbl)  gameLbl.textContent=gameOp+'%';
+
+    const setT=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    const setS=(id,p,v)=>{const e=document.getElementById(id);if(e)e.style[p]=v;};
+    setT('ap-prev-title',name); setT('ap-prev-sub',sub);
+    setS('ap-prev-title','color',accent);
+    setS('ap-preview-phone','background',splashBg?'transparent':bg);
+    setS('ap-prev-btn1','background',accent);
+    setS('ap-prev-xpbar','background',accent);
+
+    // BG image layer
+    const bgImgEl=document.getElementById('ap-prev-bgimg');
+    if(bgImgEl){
+      bgImgEl.style.backgroundImage=splashBg?`url('${splashBg}')`:none||'';
+      bgImgEl.style.display=splashBg?'block':'none';
+    }
+    // Overlay
+    const overlayEl=document.getElementById('ap-prev-overlay');
+    if(overlayEl) overlayEl.style.background=`rgba(0,0,0,${(splashOp/100).toFixed(2)})`;
+
+    // Logo
+    const logoEl=document.getElementById('ap-prev-logo');
+    if(logoEl) logoEl.innerHTML=logo?`<img src="${logo}" style="width:72px;height:72px;object-fit:contain;border-radius:18px">`:emoji;
+
+    // Store overlay values
+    if(State.apariencia){State.apariencia._splashOverlay=splashOp;State.apariencia._gameOverlay=gameOp;}
+  },
+
+  // ── CHAR PORTRAIT SIZE ───────────────────────────────
+  setCharSize(w, h) {
+    const wEl = document.getElementById('ap-char-w');
+    const hEl = document.getElementById('ap-char-h');
+    if (wEl) { wEl.value = w; document.getElementById('ap-char-w-val').textContent = w+'px'; }
+    if (hEl) { hEl.value = h; document.getElementById('ap-char-h-val').textContent = h+'px'; }
+  },
+
+  // ── GLOBAL CARD IMAGE ────────────────────────────────
+  loadCardImg(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      const data = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      State.apariencia._cardImgData = data;
+      const prev = document.getElementById('card-img-preview');
+      if (prev) prev.innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:cover">`;
+      this.toast('✓ Imagen de card cargada', 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  clearCardImg() {
+    if (State.apariencia) State.apariencia._cardImgData = null;
+    this.renderApariencia();
+  },
+
+  // ── PER-TYPE CARD IMAGES ─────────────────────────────
+  loadCardTypeImg(key, file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      const data = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      if (!State.apariencia._cardImgs) State.apariencia._cardImgs = {};
+      State.apariencia._cardImgs[key] = data;
+      this.renderApariencia();
+      this.toast(`✓ Imagen cargada`, 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  clearCardTypeImg(key) {
+    if (!State.apariencia) State.apariencia = this._extractApariencia();
+    if (!State.apariencia._cardImgs) State.apariencia._cardImgs = {};
+    State.apariencia._cardImgs[key] = null;
+    this.renderApariencia();
+  },
+
+  // ── VIDEO INTRO ──────────────────────────────────────
+  _videoIntroData: null,
+  _videoIntroAudio: null,
+
+  handleVideoDropIntro(event) {
+    event.preventDefault();
+    document.getElementById('video-drop-zone').style.borderColor = 'var(--border)';
+    const file = event.dataTransfer?.files?.[0];
+    if (file && file.type.startsWith('video/')) {
+      this.loadVideoIntro(file);
+    } else {
+      this.toast('Solo se aceptan archivos de video (MP4, WebM, MOV)', 'error');
+    }
+  },
+  loadVideoIntro(file) {
+    if (!file) return;
+    const maxMB = 30;
+    if (file.size > maxMB * 1024 * 1024) { this.toast(`El video es demasiado grande (máx ${maxMB}MB)`, 'error'); return; }
+    const r = new FileReader();
+    r.onload = (e) => {
+      this._videoIntroData = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      State.apariencia._videoIntroData = this._videoIntroData;
+      const loadedEl = document.getElementById('video-intro-loaded');
+      if (loadedEl) loadedEl.style.display = '';
+      const dropZone = document.getElementById('video-drop-zone');
+      if (dropZone) dropZone.querySelector('div:last-child').textContent = `✓ ${file.name} (${(file.size/1024/1024).toFixed(1)}MB)`;
+      this.toast('✓ Video cargado. Aplicá los cambios para guardarlo.', 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  previewVideoIntro() {
+    const src = this._videoIntroData || State.apariencia?._videoIntroData;
+    if (!src) { this.toast('No hay video cargado', 'error'); return; }
+    this.stopVideoIntro();
+    this._videoPreviewEl = document.createElement('video');
+    Object.assign(this._videoPreviewEl.style, { position:'fixed', inset:'0', width:'100%', height:'100%', objectFit:'contain', background:'#000', zIndex:'9999', cursor:'pointer' });
+    this._videoPreviewEl.src = src;
+    this._videoPreviewEl.controls = true;
+    this._videoPreviewEl.onclick = () => this.stopVideoIntro();
+    document.body.appendChild(this._videoPreviewEl);
+    this._videoPreviewEl.play();
+  },
+  stopVideoIntro() {
+    if (this._videoPreviewEl) { this._videoPreviewEl.pause(); this._videoPreviewEl.remove(); this._videoPreviewEl = null; }
+  },
+  clearVideoIntro() {
+    this.stopVideoIntro();
+    this._videoIntroData = null;
+    if (State.apariencia) State.apariencia._videoIntroData = null;
+    this.renderApariencia();
+  },
+
+  // ── COIN IMAGE ───────────────────────────────────────────
+  loadCoinImg(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      const data = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      State.apariencia._coinImgData = data;
+      const prev = document.getElementById('coin-preview');
+      if (prev) prev.innerHTML = `<img src="${data}" style="width:32px;height:32px;object-fit:contain">`;
+      this.toast('✓ Imagen de moneda cargada', 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  clearCoinImg() {
+    if (State.apariencia) State.apariencia._coinImgData = null;
+    this.renderApariencia();
+  },
+
+  // ── DAILY REWARD IMAGE ───────────────────────────────────
+  loadDailyImg(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      const data = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      State.apariencia._dailyImgData = data;
+      const prev = document.getElementById('daily-icon-preview');
+      if (prev) prev.innerHTML = `<img src="${data}" style="width:40px;height:40px;object-fit:contain">`;
+      this.toast('✓ Imagen de recompensa cargada', 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  clearDailyImg() {
+    if (State.apariencia) State.apariencia._dailyImgData = null;
+    this.renderApariencia();
+  },
+
+  // ── NAV BTN BACKGROUND IMAGE ─────────────────────────────
+  loadNavBtnImg(file) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = (e) => {
+      const data = e.target.result;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      State.apariencia._navBtnImgData = data;
+      const prev = document.getElementById('nav-btn-img-preview');
+      if (prev) prev.innerHTML = `<img src="${data}" style="width:100%;height:100%;object-fit:cover;border-radius:7px">`;
+      this.toast('✓ Imagen de nav-btn cargada', 'success');
+    };
+    r.readAsDataURL(file);
+  },
+  clearNavBtnImg() {
+    if (State.apariencia) State.apariencia._navBtnImgData = null;
+    this.renderApariencia();
+  },
+
+
+
+  renderLabelRows(ap) {
+    var rows = [
+      ['lbl-home-greeting', 'Saludo en el menú',           'Bienvenido de vuelta,'],
+      ['lbl-daily-title',   'Título recompensa diaria',    '¡Recompensa Diaria!'],
+      ['lbl-daily-sub',     'Subtítulo recompensa',        'Reclama tu regalo de hoy'],
+      ['lbl-modes-title',   'Título sección modos',   'Elige tu desafío'],
+      ['lbl-nav-chars',     'Pestaña: Personajes',         'Personajes'],
+      ['lbl-nav-shop',      'Pestaña: Tienda',             'Tienda'],
+      ['lbl-nav-inv',       'Pestaña: Inventario',         'Inventario'],
+      ['lbl-nav-stats',     'Pestaña: Stats',              'Stats'],
+      ['lbl-screen-shop',   'Título pantalla Tienda',      '🏪 Tienda'],
+      ['lbl-screen-inv',    'Título pantalla Inventario',  '🧳 Inventario'],
+      ['lbl-screen-stats',  'Título Estadísticas',    '📊 Estadísticas'],
+      ['lbl-inv-sub',       'Subtítulo inventario',        'Objetos para usar en partidas'],
+    ];
+    var out = '';
+    for (var i = 0; i < rows.length; i++) {
+      var id = rows[i][0], label = rows[i][1], def = rows[i][2];
+      var val = (ap._labels && ap._labels[id]) ? ap._labels[id] : def;
+      out += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">'
+           + '<label style="font-size:0.73rem;color:var(--text2);min-width:160px;flex-shrink:0">' + label + '</label>'
+           + '<input type="text" id="lbl-inp-' + id + '" value="' + this.esc(val) + '" '
+           + 'placeholder="' + this.esc(def) + '" '
+           + 'style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:7px;'
+           + 'padding:5px 9px;color:var(--text);font-family:var(--font);font-size:0.8rem">'
+           + '</div>';
+    }
+    return out;
+  },
+
+  // ── QUESTION/ANSWER COLOR PRESETS ────────────────────────
+  applyQPreset(preset) {
+    const presets = {
+      dark:   { cardBg:'#1E1E40', cardBorder:'#2A2A55', catColor:'#5555AA', textColor:'#E8E8FF', ansBg:'#1E1E40', ansBorder:'#2A2A55', ansText:'#E8E8FF', correct:'#00E676', wrong:'#FF1744', progress:'#2979FF' },
+      light:  { cardBg:'#F0F4FF', cardBorder:'#C0C8E0', catColor:'#6677AA', textColor:'#111133', ansBg:'#FFFFFF',  ansBorder:'#C0C8E0', ansText:'#111133', correct:'#1E8B4A', wrong:'#CC1133', progress:'#2979FF' },
+      blue:   { cardBg:'#0D1B3E', cardBorder:'#1A3060', catColor:'#4488CC', textColor:'#DDEEFF', ansBg:'#0D1B3E', ansBorder:'#1A3060', ansText:'#DDEEFF', correct:'#00CCFF', wrong:'#FF4477', progress:'#00CCFF' },
+      purple: { cardBg:'#1A0D3E', cardBorder:'#3A1A6E', catColor:'#9966CC', textColor:'#EEE8FF', ansBg:'#1A0D3E', ansBorder:'#3A1A6E', ansText:'#EEE8FF', correct:'#AA44FF', wrong:'#FF4466', progress:'#AA44FF' },
+    };
+    const p = presets[preset]; if (!p) return;
+    const map = { 'ap-q-card-bg':p.cardBg,'ap-q-card-border':p.cardBorder,'ap-q-cat-color':p.catColor,'ap-ans-bg':p.ansBg,'ap-ans-border':p.ansBorder,'ap-ans-correct':p.correct,'ap-ans-wrong':p.wrong,'ap-progress-color':p.progress };
+    Object.entries(map).forEach(([id,val]) => { const el=document.getElementById(id); if(el) el.value=val; });
+  },
+
+  // ── BGM PREVIEW ──────────────────────────────────────────
+  _bgmTestTimer: null,
+  _bgmAudioCtx: null,
+  _bgmMp3Data: null,
+  _bgmMp3Audio: null,
+  _tabImgData: {},   // { screen: base64DataUrl }
+
+  _getBgmAudioCtx() {
+    if (!this._bgmAudioCtx) this._bgmAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return this._bgmAudioCtx;
+  },
+
+  setBgmTab(tab) {
+    const mp3Panel = document.getElementById('bgm-panel-mp3');
+    const melPanel = document.getElementById('bgm-panel-melody');
+    const mp3Btn   = document.getElementById('bgm-tab-mp3');
+    const melBtn   = document.getElementById('bgm-tab-melody');
+    if (!mp3Panel) return;
+    if (tab === 'mp3') {
+      mp3Panel.style.display = ''; melPanel.style.display = 'none';
+      mp3Btn.className = 'btn btn-primary btn-sm'; melBtn.className = 'btn btn-ghost btn-sm';
+    } else {
+      mp3Panel.style.display = 'none'; melPanel.style.display = '';
+      melBtn.className = 'btn btn-primary btn-sm'; mp3Btn.className = 'btn btn-ghost btn-sm';
+    }
+  },
+
+  handleMp3Drop(event) {
+    event.preventDefault();
+    document.getElementById('bgm-drop-zone').style.borderColor = 'var(--border)';
+    const file = event.dataTransfer?.files?.[0];
+    if (file && (file.type === 'audio/mpeg' || file.name.endsWith('.mp3'))) {
+      this.handleMp3File(file);
+    } else {
+      this.toast('Solo se aceptan archivos MP3', 'error');
+    }
+  },
+
+  handleMp3File(file) {
+    if (!file) return;
+    const maxMB = 8;
+    if (file.size > maxMB * 1024 * 1024) {
+      this.toast(`El MP3 es demasiado grande (máx ${maxMB}MB)`, 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      this._bgmMp3Data = e.target.result; // data:audio/mpeg;base64,...
+      const nameEl = document.getElementById('bgm-file-name');
+      if (nameEl) nameEl.textContent = `✓ ${file.name} (${(file.size/1024).toFixed(0)}KB)`;
+      const loadedEl = document.getElementById('bgm-mp3-loaded');
+      const noneEl   = document.getElementById('bgm-mp3-none');
+      if (loadedEl) loadedEl.style.display = '';
+      if (noneEl)   noneEl.style.display = 'none';
+      this.toast('✓ MP3 cargado. Hacé clic en Aplicar cambios para guardarlo.', 'success');
+    };
+    reader.readAsDataURL(file);
+  },
+
+  previewMp3() {
+    this.stopMp3Preview();
+    const src = this._bgmMp3Data;
+    if (!src) { this.toast('No hay MP3 cargado', 'error'); return; }
+    this._bgmMp3Audio = new Audio(src);
+    this._bgmMp3Audio.loop = true;
+    this._bgmMp3Audio.volume = 0.5;
+    this._bgmMp3Audio.play();
+    this.toast('▶ Reproduciendo MP3...', 'info');
+  },
+
+  stopMp3Preview() {
+    if (this._bgmMp3Audio) { this._bgmMp3Audio.pause(); this._bgmMp3Audio.src = ''; this._bgmMp3Audio = null; }
+  },
+
+  // ── NAV TAB ICON HELPERS ─────────────────────────────────
+  navTabEmojiChange(screen, val) {
+    const scope = 'navtab-' + screen;
+    const prev = document.getElementById(scope+'-preview');
+    if (prev) prev.innerHTML = val;
+  },
+
+  navTabPickEmoji(screen, scope, emoji) {
+    const inp = document.getElementById(scope+'-emoji-input');
+    if (inp) inp.value = emoji;
+    const prev = document.getElementById(scope+'-preview');
+    if (prev) prev.innerHTML = emoji;
+  },
+
+  navTabLoadImg(screen, scope, file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const data = e.target.result;
+      if (!this._tabImgData) this._tabImgData = {};
+      this._tabImgData[screen] = data;
+      if (!State.apariencia) State.apariencia = this._extractApariencia();
+      if (!State.apariencia._tabImgs) State.apariencia._tabImgs = {};
+      State.apariencia._tabImgs[screen] = data;
+      // Update preview
+      const prev = document.getElementById(scope+'-preview');
+      if (prev) prev.innerHTML = `<img src="${data}" style="width:34px;height:34px;object-fit:contain">`;
+      this.renderApariencia();
+      this.toast(`✓ Imagen cargada para ${screen}`, 'success');
+    };
+    reader.readAsDataURL(file);
+  },
+
+  navTabClearImg(screen, scope) {
+    if (!this._tabImgData) this._tabImgData = {};
+    this._tabImgData[screen] = null;
+    if (State.apariencia?._tabImgs) State.apariencia._tabImgs[screen] = null;
+    this.renderApariencia();
+  },
+
+  clearMp3() {
+    this.stopMp3Preview();
+    this._bgmMp3Data = null;
+    const nameEl = document.getElementById('bgm-file-name');
+    if (nameEl) nameEl.textContent = '';
+    document.getElementById('bgm-mp3-loaded').style.display = 'none';
+    document.getElementById('bgm-mp3-none').style.display = '';
+    document.getElementById('bgm-file-input').value = '';
+    this.toast('MP3 eliminado', 'info');
+  },
+
+  _bgmTone(freq, tempo) {
+    try {
+      const ctx = this._getBgmAudioCtx();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.35, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (tempo/1000)*0.85);
+      o.start(); o.stop(ctx.currentTime + (tempo/1000)*0.85);
+    } catch(e) {}
+  },
+
+  bgmPreset(notes, tempo) {
+    const notesEl = document.getElementById('ap-bgm-notes');
+    const tempoEl = document.getElementById('ap-bgm-tempo');
+    const tempoVal = document.getElementById('ap-bgm-tempo-val');
+    if (notesEl) notesEl.value = notes;
+    if (tempoEl) { tempoEl.value = tempo; }
+    if (tempoVal) tempoVal.textContent = tempo + 'ms';
+  },
+
+  testBGM() {
+    this.stopBGMTest();
+    const notesEl = document.getElementById('ap-bgm-notes');
+    const tempoEl = document.getElementById('ap-bgm-tempo');
+    if (!notesEl || !tempoEl) return;
+    const notes = notesEl.value.split(',').map(n=>parseInt(n.trim())).filter(n=>!isNaN(n)&&n>0);
+    const tempo = parseInt(tempoEl.value) || 450;
+    if (!notes.length) return;
+    let s = 0;
+    this._bgmTestTimer = setInterval(() => { this._bgmTone(notes[s++ % notes.length], tempo); }, tempo);
+    this.toast('▶ Reproduciendo melodía...', 'info');
+  },
+
+  stopBGMTest() {
+    if (this._bgmTestTimer) { clearInterval(this._bgmTestTimer); this._bgmTestTimer = null; }
+  },
+
+  syncAccent(v) {
+    const inp=document.getElementById('ap-accent'); if(inp) inp.value=v;
+    const txt=document.getElementById('ap-accent-txt'); if(txt) txt.value=v;
+    document.querySelectorAll('.color-swatch').forEach(s=>s.classList.toggle('selected',s.getAttribute('title')===v));
+    if(State.apariencia) State.apariencia.accentColor=v;
+    this.apPreview();
+  },
+
+  syncBg(v) {
+    const inp=document.getElementById('ap-bg'); if(inp) inp.value=v;
+    const txt=document.getElementById('ap-bg-txt'); if(txt) txt.value=v;
+    document.querySelectorAll('.bg-preset-card').forEach(c=>c.style.borderColor='var(--border)');
+    if(State.apariencia) State.apariencia.bgColor=v;
+    this.apPreview();
+  },
+
+  setBgPreset(bg, bg2) {
+    this.syncBg(bg);
+    if(State.apariencia) State.apariencia._bg2=bg2;
+    // highlight preset
+    BG_PRESETS.forEach((p,i)=>{
+      const cards=document.querySelectorAll('.bg-preset-card');
+      if(cards[i]) cards[i].style.borderColor=p.bg===bg?'var(--blue)':'var(--border)';
+    });
+  },
+
+  handleApLogo(event) {
+    this._readImg(event.target.files[0], data=>{
+      if(!State.apariencia) State.apariencia=this._extractApariencia();
+      State.apariencia._logoData=data; Editor.markModified();
+      const logoEl=document.getElementById('ap-prev-logo');
+      if(logoEl) logoEl.innerHTML=`<img src="${data}" style="width:72px;height:72px;object-fit:contain;border-radius:18px">`;
+      const zone=event.target.closest('.img-upload-zone');
+      if(zone){let img=zone.querySelector('img');if(!img){img=document.createElement('img');img.style.cssText='width:80px;height:80px;object-fit:contain;border-radius:16px;margin:0 auto 8px;display:block';zone.prepend(img);}img.src=data;const lbl=zone.querySelector('.upload-label');if(lbl)lbl.textContent='✅ Logo cargado — clic para cambiar';const ico=zone.querySelector('.upload-icon');if(ico)ico.remove();}
+      this.toast('✅ Logo cargado','success');
+    });
+  },
+
+  clearApLogo() {
+    if(State.apariencia) State.apariencia._logoData=null;
+    Editor.markModified(); this.renderApariencia();
+  },
+
+  handleBgImage(event, type) {
+    this._readImg(event.target.files[0], data=>{
+      if(!State.apariencia) State.apariencia=this._extractApariencia();
+      if(type==='splash') State.apariencia._splashBgData=data;
+      else                State.apariencia._gameBgData=data;
+      Editor.markModified();
+      // Update upload zone thumbnail
+      const zone=document.getElementById(type+'-bg-zone');
+      if(zone){
+        let img=zone.querySelector('img'); if(!img){img=document.createElement('img');img.style.cssText='width:100%;height:90px;object-fit:cover;border-radius:8px;margin-bottom:6px;display:block';zone.prepend(img);}
+        img.src=data;
+        const lbl=zone.querySelector('.upload-label'); if(lbl) lbl.textContent='✅ Imagen cargada — clic para cambiar';
+        const ico=zone.querySelector('.upload-icon'); if(ico) ico.remove();
+      }
+      this.apPreview();
+      this.toast('✅ Imagen de fondo cargada','success');
+    });
+  },
+
+  clearBgImage(type) {
+    if(!State.apariencia) return;
+    if(type==='splash') State.apariencia._splashBgData=null;
+    else                State.apariencia._gameBgData=null;
+    Editor.markModified();
+    this.renderApariencia();
+    this.toast('Imagen de fondo eliminada','info');
+  },
+
+  saveApariencia() {
+    if(!State.raw) return;
+    const ap=State.apariencia; if(!ap) return;
+    const name=document.getElementById('ap-name')?.value.trim()||'TriviaQuest';
+    const sub=document.getElementById('ap-sub')?.value.trim()||'';
+    const accent=document.getElementById('ap-accent')?.value||'#2979FF';
+    const bg=document.getElementById('ap-bg')?.value||'#0D0D1A';
+    const bg2=ap._bg2||this._darken(bg);
+    const emoji=document.getElementById('ap-emoji')?.value||'🧠';
+    const logo=ap._logoData||null;
+    const splashBg=ap._splashBgData||null;
+    const gameBg=ap._gameBgData||null;
+    const splashOp=parseInt(document.getElementById('ap-splash-opacity')?.value??60)/100;
+    const gameOp=parseInt(document.getElementById('ap-game-opacity')?.value??70)/100;
+
+    Object.assign(ap,{appName:name,appSub:sub,accentColor:accent,bgColor:bg,appEmoji:emoji,_splashOverlay:Math.round(splashOp*100),_gameOverlay:Math.round(gameOp*100)});
+
+    let html=State.raw;
+    // Basic tokens
+    html=html.replace(/<title>[^<]*<\/title>/,`<title>${name}</title>`);
+    html=html.replace(/(--bg:\s*)[^;]+;/,`$1${bg};`);
+    html=html.replace(/(--bg2:\s*)[^;]+;/,`$1${bg2};`);
+    html=html.replace(/(--blue:\s*)[^;]+;/,`$1${accent};`);
+    html=html.replace(/(--blue2:\s*)[^;]+;/,`$1${this._darken(accent,30)};`);
+    html=html.replace(/<div class="splash-title">[^<]*<\/div>/,`<div class="splash-title">${name}</div>`);
+    html=html.replace(/<div class="splash-subtitle">[^<]*<\/div>/,`<div class="splash-subtitle">${sub}</div>`);
+    html=html.replace(/<div class="splash-logo">[\s\S]*?<\/div>/,logo
+      ?`<div class="splash-logo"><img src="${logo}" style="width:90px;height:90px;object-fit:contain"></div>`
+      :`<div class="splash-logo">${emoji}</div>`);
+
+    // ── INJECT BACKGROUND IMAGES via a style block ──
+    // Remove any previously injected custom bg block
+    html=html.replace(/\/\* EDITOR-BG-START \*\/[\s\S]*?\/\* EDITOR-BG-END \*\//g,'');
+
+    const overlayColor=(op)=>`rgba(0,0,0,${op.toFixed(2)})`;
+    // Always persist the overlay opacities as CSS vars so _extractApariencia can read them reliably
+    html = html.replace(/(--splash-overlay-op:\s*)[\d.]+;/, `$1${splashOp.toFixed(2)};`);
+    html = html.replace(/(--game-overlay-op:\s*)[\d.]+;/,   `$1${gameOp.toFixed(2)};`);
+    let bgCSS='/* EDITOR-BG-START */\n';
+
+    if(splashBg){
+      bgCSS+=`#screen-splash,#screen-home,#screen-result{background-image:url('${splashBg}')!important;background-size:cover!important;background-position:center!important;}\n`;
+      bgCSS+=`#screen-splash::before,#screen-home::before,#screen-result::before{content:'';position:fixed;inset:0;background:${overlayColor(splashOp)};pointer-events:none;z-index:0;}\n`;
+    }
+    if(gameBg){
+      bgCSS+=`#screen-game{background-image:url('${gameBg}')!important;background-size:cover!important;background-position:center!important;}\n`;
+      bgCSS+=`#screen-game::before{content:'';position:fixed;inset:0;background:${overlayColor(gameOp)};pointer-events:none;z-index:0;}\n`;
+    }
+    // Store encoded reference (tiny placeholder for recovery - actual data is in the CSS)
+    bgCSS+=`/* data-splash-bg="${splashBg?'[set]':''}" data-game-bg="${gameBg?'[set]':''}" */\n`;
+    bgCSS+='/* EDITOR-BG-END */';
+
+    // Insert right before </style>
+    html=html.replace('</style>', bgCSS+'\n</style>');
+
+    // Also store the actual base64 data in hidden data attributes on the app element
+    // so the editor can recover them on reload
+    html=html.replace(/(<div id="app"[^>]*>)/,
+      `<div id="app" data-splash-bg="${splashBg||''}" data-game-bg="${gameBg||''}">`);
+    // Remove duplicate app div attributes if they stack up
+    html=html.replace(/(data-splash-bg="[^"]*"\s*data-game-bg="[^"]*"\s*){2,}/g,'$1');
+
+    // ── COIN IMAGE ──
+    const coinData = ap._coinImgData || null;
+    html = html.replace(/<span id="coin-img-data"[^>]*><\/span>/, `<span id="coin-img-data" style="display:none"${coinData?` data-src="${coinData}"`:''}></span>`);
+    ap._coinImgData = coinData;
+
+    // ── DAILY REWARD IMAGE ──
+    const dailyData = ap._dailyImgData || null;
+    html = html.replace(/<span id="daily-reward-img-data"[^>]*><\/span>/, `<span id="daily-reward-img-data" style="display:none"${dailyData?` data-src="${dailyData}"`:''}></span>`);
+    ap._dailyImgData = dailyData;
+
+    // ── Q/A COLORS & PROGRESS BAR & STREAK DOT ──
+    const qMap = {
+      '--q-card-bg':        document.getElementById('ap-q-card-bg')?.value,
+      '--q-card-border':    document.getElementById('ap-q-card-border')?.value,
+      '--q-category-color': document.getElementById('ap-q-cat-color')?.value,
+      '--ans-bg':           document.getElementById('ap-ans-bg')?.value,
+      '--ans-border':       document.getElementById('ap-ans-border')?.value,
+      '--ans-correct-bg':   null, // derived
+      '--ans-correct-border': document.getElementById('ap-ans-correct')?.value,
+      '--ans-correct-text': document.getElementById('ap-ans-correct')?.value,
+      '--ans-wrong-bg':     null, // derived
+      '--ans-wrong-border': document.getElementById('ap-ans-wrong')?.value,
+      '--ans-wrong-text':   document.getElementById('ap-ans-wrong')?.value,
+      '--progress-bar-color': document.getElementById('ap-progress-color')?.value,
+      '--streak-dot-color': document.getElementById('ap-streak-dot-color')?.value,
+    };
+    // Build _qColors object for recovery
+    ap._qColors = { cardBg:qMap['--q-card-bg'], cardBorder:qMap['--q-card-border'], catColor:qMap['--q-category-color'], textColor:qMap['--q-text-color'], ansBg:qMap['--ans-bg'], ansBorder:qMap['--ans-border'], ansText:qMap['--ans-text'], correct:qMap['--ans-correct-border'], wrong:qMap['--ans-wrong-border'], progress:qMap['--progress-bar-color'] };
+    ap._streakDotColor = qMap['--streak-dot-color'];
+    // Inject each CSS var
+    Object.entries(qMap).forEach(([varName, val]) => {
+      if (!val) return;
+      html = html.replace(new RegExp(`(${varName.replace(/-/g,'\\-')}:\\s*)[^;]+;`), `$1${val};`);
+    });
+
+    // ── CHAR IMG SIZES: inject per-character _imgSize into their CHARACTERS_DATA entry ──
+    // The characters are injected by Editor into the HTML as JSON. We patch the CSS var globally
+    // using the active character's size (or the first with an image).
+    const activeChar = State.characters?.find(c => c._imgData && c._imgSize);
+    if (activeChar) {
+      html = html.replace(/(--char-img-size:\s*)[^;]+;/, `$1${activeChar._imgSize}px;`);
+      html = html.replace(/(--char-img-radius:\s*)[^;]+;/, `$1${Math.round(activeChar._imgSize * 0.28)}px;`);
+    }
+
+    // ── BGM MP3: inject/remove audio element ──
+    if (this._bgmMp3Data) {
+      ap._bgmMp3Data = this._bgmMp3Data;
+      const audioTag = `<audio id="bgm-audio-el" src="${this._bgmMp3Data}" loop style="display:none"></audio>`;
+      if (html.includes('id="bgm-audio-el"')) {
+        html = html.replace(/<audio id="bgm-audio-el"[^>]*><\/audio>/, audioTag);
+      } else {
+        html = html.replace('</body>', audioTag + '\n</body>');
+      }
+    } else {
+      html = html.replace(/<audio id="bgm-audio-el"[^>]*><\/audio>\n?/g, '');
+      ap._bgmMp3Data = null;
+    }
+
+    // ── CARD COLORS + IMAGE ──
+    const cardBgVal    = document.getElementById('ap-card-bg')?.value     || ap._cardColors?.bg     || '#1E1E40';
+    const cardBorderVal= document.getElementById('ap-card-border')?.value || ap._cardColors?.border || '#2A2A55';
+    ap._cardColors = { bg: cardBgVal, border: cardBorderVal };
+    html = html.replace(/(--card-bg:\s*)[^;]+;/, `$1${cardBgVal};`);
+    html = html.replace(/(--card-border:\s*)[^;]+;/, `$1${cardBorderVal};`);
+    // Global card image (legacy, kept for compatibility)
+    const cardImgData = ap._cardImgData || null;
+    html = html.replace(/(--card-img:\s*)[^;]+;/, cardImgData ? `$1url('${cardImgData}');` : `$1none;`);
+    // Per-type card images
+    const cardImgKeyMap = {cardImgModes:'card-img-modes',cardImgShop:'card-img-shop',cardImgChars:'card-img-chars',cardImgInv:'card-img-inv',cardImgQuestion:'card-img-question',cardImgAnswer:'card-img-answer',cardImgSpeaker:'card-img-speaker',cardImgResult:'card-img-result',cardImgStats:'card-img-stats',cardImgHome:'card-img-home'};
+    if (!ap._cardImgs) ap._cardImgs = {};
+    Object.entries(cardImgKeyMap).forEach(([k,cssVar]) => {
+      const data = ap._cardImgs[k] || null;
+      const re = new RegExp('(--'+cssVar+':\\s*)[^;]+;');
+      html = html.replace(re, data ? `$1url('${data}');` : `$1none;`);
+    });
+
+    // ── CHAR PORTRAIT SIZE ──
+    const charW = parseInt(document.getElementById('ap-char-w')?.value) || ap._charSize?.w || 80;
+    const charH = parseInt(document.getElementById('ap-char-h')?.value) || ap._charSize?.h || 100;
+    ap._charSize = { w: charW, h: charH };
+    html = html.replace(/(--char-home-w:\s*)[^;]+;/, `$1${charW}px;`);
+    html = html.replace(/(--char-home-h:\s*)[^;]+;/, `$1${charH}px;`);
+
+    // ── NAV ICON SIZE ──
+    const navIconSize = parseInt(document.getElementById('ap-nav-icon-size')?.value) || ap._navIconSize || 32;
+    ap._navIconSize = navIconSize;
+    html = html.replace(/(--nav-icon-size:\s*)[^;]+;/, `$1${navIconSize}px;`);
+
+    // ── NAV BTN BACKGROUND IMAGE ──
+    const navBtnImgData = ap._navBtnImgData || null;
+    html = html.replace(/(--nav-btn-bg-img:\s*)[^;]+;/, navBtnImgData ? `$1url('${navBtnImgData}');` : `$1none;`);
+
+    // ── UNIFIED TEXT COLORS ──
+    const txtMain = document.getElementById('ap-text-main');
+    const txtSec  = document.getElementById('ap-text-sec');
+    const txtQ    = document.getElementById('ap-text-question');
+    const txtA    = document.getElementById('ap-text-answer');
+    if (txtMain) {
+      ap._textMain = txtMain.value;
+      html = html.replace(/(--text:[ \t]*)[^;\n]+;/, '$1' + txtMain.value + ';');
+    }
+    if (txtSec) {
+      ap._textSec = txtSec.value;
+      html = html.replace(/(--text2:[ \t]*)[^;\n]+;/, '$1' + txtSec.value + ';');
+    }
+    if (txtQ) {
+      ap._textQuestion = txtQ.value;
+      html = html.replace(/(--q-text-color:\s*)[^;\n]+;/, '$1' + txtQ.value + ';');
+    }
+    if (txtA) {
+      ap._textAnswer = txtA.value;
+      html = html.replace(/(--ans-text:\s*)[^;\n]+;/, '$1' + txtA.value + ';');
+    }
+    // ── EDITABLE LABELS ──
+    var labelIds = ['lbl-home-greeting','lbl-daily-title','lbl-daily-sub','lbl-modes-title',
+      'lbl-nav-chars','lbl-nav-shop','lbl-nav-inv','lbl-nav-stats',
+      'lbl-screen-shop','lbl-screen-inv','lbl-screen-stats','lbl-inv-sub'];
+    if (!ap._labels) ap._labels = {};
+    labelIds.forEach(function(id) {
+      var inp = document.getElementById('lbl-inp-' + id);
+      if (!inp) return;
+      var newVal = inp.value.trim();
+      if (!newVal) return;
+      ap._labels[id] = newVal;
+      // Direct string splice: find the id marker, skip to >, replace text node
+      var marker = 'id="' + id + '"';
+      var pos = html.indexOf(marker);
+      if (pos === -1) return;
+      var tagEnd = html.indexOf('>', pos) + 1;
+      var textEnd = html.indexOf('<', tagEnd);
+      if (textEnd === -1 || textEnd - tagEnd > 300) return;
+      var escaped = newVal.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      html = html.slice(0, tagEnd) + escaped + html.slice(textEnd);
+    });
+    // ── VIDEO INTRO ──
+    const videoData = this._videoIntroData || ap._videoIntroData || null;
+    ap._videoIntroData = videoData;
+    if (videoData) {
+      // Inject src into the <video id="intro-video"> element
+      html = html.replace(/<video id="intro-video"([^>]*)>/, (m, attrs) => {
+        const cleaned = attrs.replace(/\s*src="[^"]*"/, '');
+        return `<video id="intro-video"${cleaned} src="${videoData}">`;
+      });
+    } else {
+      html = html.replace(/<video id="intro-video"([^>]*)\s*src="[^"]*"([^>]*)>/, '<video id="intro-video"$1$2>');
+    }
+
+    // ── DIFFICULTIES: inject mode card text/emoji ──
+    ['easy','medium','hard'].forEach(m => {
+      const icon   = document.getElementById('mode-icon-'+m)?.value.trim();
+      const name   = document.getElementById('mode-name-'+m)?.value.trim();
+      const desc   = document.getElementById('mode-desc-'+m)?.value.trim();
+      const reward = document.getElementById('mode-reward-'+m)?.value.trim();
+      if (icon)   html = html.replace(new RegExp(`(data-mode-icon="${m}">)[^<]+(<)`),   `$1${icon}$2`);
+      if (name)   html = html.replace(new RegExp(`(data-mode-name="${m}">)[^<]+(<)`),   `$1${name}$2`);
+      if (desc)   html = html.replace(new RegExp(`(data-mode-desc="${m}">)[^<]+(<)`),   `$1${desc}$2`);
+      if (reward) html = html.replace(new RegExp(`(data-mode-reward="${m}">)[^<]+(<)`), `$1${reward}$2`);
+      if (!ap._modes) ap._modes = {};
+      ap._modes[m] = { icon, name, desc, reward };
+    });
+    const badgeEasy   = (document.getElementById('mode-name-easy')?.value.trim()   || 'FÁCIL').toUpperCase();
+    const badgeMedium = (document.getElementById('mode-name-medium')?.value.trim() || 'CEREBRITO').toUpperCase();
+    const badgeHard   = (document.getElementById('mode-name-hard')?.value.trim()   || 'ERUDITO').toUpperCase();
+    html = html.replace(
+      /\{ easy:'[^']*', medium:'[^']*', hard:'[^']*' \}\[this\.gameMode\]; \/\* BADGE_NAMES \*\//,
+      `{ easy:'${badgeEasy}', medium:'${badgeMedium}', hard:'${badgeHard}' }[this.gameMode]; /* BADGE_NAMES */`
+    );
+
+    // ── TAB ICONS: inject PNG image per nav tab (PNG only) ──
+    const tabIconSize = parseInt(document.getElementById('ap-nav-tab-icon-size')?.value) || ap._tabIconSize || 22;
+    ap._tabIconSize = tabIconSize;
+    html = html.replace(/(--nav-tab-icon-size:\s*)[^;]+;/, `$1${tabIconSize}px;`);
+    ['characters','shop','inventory','stats'].forEach(screen => {
+      const imgData = (this._tabImgData && this._tabImgData[screen])
+                   || (ap._tabImgs && ap._tabImgs[screen])
+                   || null;
+      if (!ap._tabImgs) ap._tabImgs = {};
+      ap._tabImgs[screen] = imgData;
+
+      if (!imgData) return; // no image set — leave existing icon as-is
+
+      const inner = `<img src="${imgData}" style="width:${tabIconSize}px;height:${tabIconSize}px;object-fit:contain;vertical-align:middle">`;
+      const btnRe = new RegExp(
+        `(<button[^>]*onclick="Game\\.showScreen\\('${screen}'\\)"[^>]*>\\s*<span class="nav-icon">)[\\s\\S]*?(<\/span>)`
+      );
+      html = html.replace(btnRe, `$1${inner}$2`);
+    });
+
+    State.raw=html; Editor.markModified();
+    this.stopMp3Preview();
+    this.toast('✅ Apariencia aplicada — ahora hacé clic en "💾 Guardar juego"','success');
+  },
+
+  _darken(hex,amt=20){
+    try{const n=parseInt(hex.replace('#',''),16);const r=Math.max(0,(n>>16)-amt);const g=Math.max(0,((n>>8)&0xFF)-amt);const b=Math.max(0,(n&0xFF)-amt);return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}catch(e){return hex;}
+  },
+
+  // ── EXPORT ────────────────────────────────────────────────
+  renderExport() {
+    const has=!!State.raw; const byDiff=d=>State.questions.filter(q=>q.difficulty===d).length;
+    document.getElementById('content').innerHTML=`
+      ${has?`<div class="card" style="margin-bottom:14px;border-color:var(--green)">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div style="font-size:2.2rem">✅</div>
+          <div><div style="font-weight:800">Listo para exportar</div>
+            <div style="font-size:0.82rem;color:var(--text2);margin-top:2px">${State.questions.length} preguntas · ${State.characters.length} personajes · ${State.shop.length} ítems${State.modified?' · <span style="color:var(--yellow)">⚠️ Cambios pendientes</span>':''}</div>
+          </div>
+          <button class="btn btn-green btn-lg" style="margin-left:auto" onclick="UI.exportGame()">💾 Descargar index.html</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:10px">📊 Resumen</div>
+        <div class="stats-row" style="margin-bottom:0">
+          <div class="stat-card"><div class="stat-num" style="color:var(--easy)">${byDiff('easy')}</div><div class="stat-lbl">🌱 Fáciles</div></div>
+          <div class="stat-card"><div class="stat-num" style="color:var(--medium)">${byDiff('medium')}</div><div class="stat-lbl">🧠 Cerebrito</div></div>
+          <div class="stat-card"><div class="stat-num" style="color:var(--hard)">${byDiff('hard')}</div><div class="stat-lbl">🔥 Erudito</div></div>
+        </div>
+      </div>`:''}
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px">📋 Pasos</div>
+        <div class="export-steps">
+          <div class="export-step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Hacé clic en "Descargar index.html"</div><div class="step-desc">Se descarga el archivo completo con todos tus cambios.</div></div></div>
+          <div class="export-step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Reemplazá el archivo original</div><div class="step-desc">Copiá el nuevo <code>index.html</code> a la carpeta <code>trivia-app/</code>.</div></div></div>
+          <div class="export-step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Abrí el juego para verificar</div><div class="step-desc">Doble clic en <code>index.html</code> del juego para probar los cambios.</div></div></div>
+        </div>
+      </div>
+      ${!has?`<div class="card" style="margin-top:14px;text-align:center"><div style="font-size:2rem;margin-bottom:10px">📂</div><div style="font-weight:800;margin-bottom:8px">Primero cargá el archivo</div><button class="btn btn-primary" onclick="UI.loadFile()">Cargar index.html</button></div>`:''}`;
+  },
+
+  exportGame() {
+    if(!State.raw){this.toast('Cargá el archivo primero','error');return;}
+    try {
+      const html=Parser.save(State.raw,State.questions,State.characters,State.shop);
+      const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download='index.html';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      State.modified=false;
+      document.getElementById('file-status').textContent='✅ Guardado';
+      this.toast('¡index.html descargado con todos los cambios!','success');
+    } catch(e) { this.toast('Error al exportar: '+e.message,'error'); }
+  },
+
+  toast(msg, type='info') {
+    const c=document.getElementById('toasts'); if(!c) return;
+    const el=document.createElement('div');
+    el.className='toast '+type;
+    const icons={success:'✅',error:'❌',info:'ℹ️',warning:'⚠️'};
+    el.innerHTML=`<span>${icons[type]||''}</span> ${msg}`;
+    c.appendChild(el); setTimeout(()=>el.remove(),3500);
+  },
+};
+
+// ── INIT ──────────────────────────────────────────────────
+UI.renderHome();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "name": "triviaquest",
+  "version": "1.0.0",
+  "description": "TriviaQuest - Juego de trivia Android con PWA",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "build": "echo 'No build step needed - pure HTML/JS'",
+    "android:init": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "android:run": "npx cap run android",
+    "android:build": "npx cap build android",
+    "icons:generate": "node scripts/generate-icons.js",
+    "deploy": "npm run icons:generate && npx cap sync android"
+  },
+  "keywords": ["trivia", "android", "pwa", "game", "capacitor"],
+  "author": "TriviaQuest Dev",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^5.7.0",
+    "@capacitor/core": "^5.7.0",
+    "@capacitor/status-bar": "^5.0.7",
+    "@capacitor/splash-screen": "^5.0.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^5.7.0",
+    "serve": "^14.2.1",
+    "canvas": "^2.11.2"
+  }
+}

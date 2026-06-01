@@ -1,0 +1,211 @@
+[
+  {
+    "id": "q001",
+    "text": "¿Cuál es el planeta más grande del sistema solar?",
+    "answers": ["Saturno", "Júpiter", "Urano", "Neptuno"],
+    "correct": 1,
+    "category": "Ciencia",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "Júpiter es tan grande que todos los otros planetas del sistema solar cabrían dentro de él."
+  },
+  {
+    "id": "q002",
+    "text": "¿En qué año llegó el hombre a la Luna?",
+    "answers": ["1965", "1967", "1969", "1971"],
+    "correct": 2,
+    "category": "Historia",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "El Apollo 11 aterrizó en la Luna el 20 de julio de 1969."
+  },
+  {
+    "id": "q003",
+    "text": "¿Cuántos lados tiene un hexágono?",
+    "answers": ["5", "6", "7", "8"],
+    "correct": 1,
+    "category": "Matemáticas",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "Hexa significa seis en griego, por eso hexágono tiene 6 lados."
+  },
+  {
+    "id": "q004",
+    "text": "¿Cuál es el océano más grande del mundo?",
+    "answers": ["Atlántico", "Índico", "Pacífico", "Ártico"],
+    "correct": 2,
+    "category": "Geografía",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "El Océano Pacífico cubre más de un tercio de la superficie terrestre."
+  },
+  {
+    "id": "q005",
+    "text": "¿Cuál es el animal terrestre más rápido?",
+    "answers": ["León", "Guepardo", "Galgo", "Caballo"],
+    "correct": 1,
+    "category": "Ciencia",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "El guepardo puede alcanzar 120 km/h en sprints cortos."
+  },
+  {
+    "id": "q006",
+    "text": "¿Quién escribió 'Don Quijote de la Mancha'?",
+    "answers": ["Lope de Vega", "Góngora", "Cervantes", "Quevedo"],
+    "correct": 2,
+    "category": "Literatura",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "Miguel de Cervantes publicó la primera parte en 1605."
+  },
+  {
+    "id": "q007",
+    "text": "¿Cuál es la capital de Australia?",
+    "answers": ["Sídney", "Melbourne", "Brisbane", "Canberra"],
+    "correct": 3,
+    "category": "Geografía",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "Canberra fue diseñada especialmente para ser la capital, evitando la rivalidad entre Sídney y Melbourne."
+  },
+  {
+    "id": "q008",
+    "text": "¿Cuántos colores tiene el arcoíris?",
+    "answers": ["5", "6", "7", "8"],
+    "correct": 2,
+    "category": "Ciencia",
+    "difficulty": "easy",
+    "reward": 10,
+    "xp": 5,
+    "explanation": "Rojo, naranja, amarillo, verde, azul, índigo y violeta."
+  },
+  {
+    "id": "q101",
+    "text": "¿Cuál es el elemento químico más abundante en la corteza terrestre?",
+    "answers": ["Hierro", "Silicio", "Oxígeno", "Aluminio"],
+    "correct": 2,
+    "category": "Ciencia",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "El oxígeno constituye aproximadamente el 46% de la masa de la corteza terrestre."
+  },
+  {
+    "id": "q102",
+    "text": "¿En qué año cayó el Muro de Berlín?",
+    "answers": ["1987", "1988", "1989", "1991"],
+    "correct": 2,
+    "category": "Historia",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "El Muro de Berlín cayó el 9 de noviembre de 1989, marcando el fin de la Guerra Fría."
+  },
+  {
+    "id": "q103",
+    "text": "¿Cuántos huesos tiene el cuerpo humano adulto?",
+    "answers": ["196", "206", "216", "226"],
+    "correct": 1,
+    "category": "Ciencia",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "Los adultos tienen 206 huesos. Los bebés nacen con unos 270 que se fusionan con el tiempo."
+  },
+  {
+    "id": "q104",
+    "text": "¿Qué país tiene más lagos de agua dulce del mundo?",
+    "answers": ["Brasil", "Rusia", "Canadá", "Estados Unidos"],
+    "correct": 2,
+    "category": "Geografía",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "Canadá tiene más de 2 millones de lagos, el 60% del total mundial."
+  },
+  {
+    "id": "q105",
+    "text": "¿Cuál es el número primo más grande conocido (tipo)?",
+    "answers": ["Primo de Mersenne", "Primo de Fermat", "Primo de Sophie Germain", "Primo de Wilson"],
+    "correct": 0,
+    "category": "Matemáticas",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "Los primos de Mersenne tienen la forma 2^n - 1 y los más grandes conocidos pertenecen a esta familia."
+  },
+  {
+    "id": "q106",
+    "text": "¿Quién pintó 'La noche estrellada'?",
+    "answers": ["Monet", "Picasso", "Van Gogh", "Dalí"],
+    "correct": 2,
+    "category": "Arte",
+    "difficulty": "medium",
+    "reward": 25,
+    "xp": 15,
+    "explanation": "Vincent van Gogh pintó La noche estrellada en junio de 1889 desde el manicomio de Saint-Rémy."
+  },
+  {
+    "id": "q201",
+    "text": "¿Cuál es el nombre del proceso por el que las plantas convierten la luz en energía?",
+    "answers": ["Respiración celular", "Fotosíntesis", "Quimiosíntesis", "Bioluminiscencia"],
+    "correct": 1,
+    "category": "Ciencia",
+    "difficulty": "hard",
+    "reward": 50,
+    "xp": 30,
+    "explanation": "La fotosíntesis convierte CO₂ y agua en glucosa usando energía lumínica, liberando oxígeno."
+  },
+  {
+    "id": "q202",
+    "text": "¿Qué filósofo escribió 'Crítica de la razón pura'?",
+    "answers": ["Hegel", "Descartes", "Kant", "Nietzsche"],
+    "correct": 2,
+    "category": "Filosofía",
+    "difficulty": "hard",
+    "reward": 50,
+    "xp": 30,
+    "explanation": "Immanuel Kant publicó esta obra en 1781, iniciando el idealismo trascendental."
+  },
+  {
+    "id": "q203",
+    "text": "¿Cuántos cromosomas tiene una célula humana normal?",
+    "answers": ["23", "44", "46", "48"],
+    "correct": 2,
+    "category": "Ciencia",
+    "difficulty": "hard",
+    "reward": 50,
+    "xp": 30,
+    "explanation": "Las células somáticas humanas tienen 46 cromosomas (23 pares). Los gametos tienen 23."
+  },
+  {
+    "id": "q204",
+    "text": "¿En qué año se fundó la ONU?",
+    "answers": ["1943", "1944", "1945", "1946"],
+    "correct": 2,
+    "category": "Historia",
+    "difficulty": "hard",
+    "reward": 50,
+    "xp": 30,
+    "explanation": "La Carta de las Naciones Unidas fue firmada el 26 de junio de 1945 en San Francisco."
+  },
+  {
+    "id": "q205",
+    "text": "¿Cuál es la constante de Planck aproximada en J·s?",
+    "answers": ["6.626 × 10⁻³⁴", "9.109 × 10⁻³¹", "1.602 × 10⁻¹⁹", "6.022 × 10²³"],
+    "correct": 0,
+    "category": "Física",
+    "difficulty": "hard",
+    "reward": 50,
+    "xp": 30,
+    "explanation": "h ≈ 6.626 × 10⁻³⁴ J·s. Es fundamental en mecánica cuántica."
+  }
+]

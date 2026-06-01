@@ -1,0 +1,91 @@
+[
+  {
+    "id": "hint_pack_small",
+    "name": "Pack de Pistas",
+    "description": "3 pistas para eliminar 2 respuestas incorrectas",
+    "type": "consumable",
+    "subtype": "hint",
+    "price": 50,
+    "quantity": 3,
+    "icon": "💡",
+    "color": "#FFD700"
+  },
+  {
+    "id": "hint_pack_big",
+    "name": "Pack de Pistas Grande",
+    "description": "10 pistas para eliminar 2 respuestas incorrectas",
+    "type": "consumable",
+    "subtype": "hint",
+    "price": 150,
+    "quantity": 10,
+    "icon": "💡",
+    "color": "#FFD700"
+  },
+  {
+    "id": "skip_pack_small",
+    "name": "Saltar Pregunta",
+    "description": "Salta 2 preguntas difíciles sin penalización",
+    "type": "consumable",
+    "subtype": "skip",
+    "price": 40,
+    "quantity": 2,
+    "icon": "⏭️",
+    "color": "#00D4AA"
+  },
+  {
+    "id": "time_freeze",
+    "name": "Congelar Tiempo",
+    "description": "Detén el cronómetro por 15 segundos extra",
+    "type": "consumable",
+    "subtype": "time",
+    "price": 60,
+    "quantity": 3,
+    "icon": "❄️",
+    "color": "#4A90D9"
+  },
+  {
+    "id": "double_coins",
+    "name": "Monedas x2",
+    "description": "Duplica tus monedas ganadas por 1 sesión de juego",
+    "type": "consumable",
+    "subtype": "boost",
+    "price": 100,
+    "quantity": 1,
+    "icon": "🪙",
+    "color": "#FF6B35"
+  },
+  {
+    "id": "xp_boost",
+    "name": "Boost de XP",
+    "description": "Triplica el XP ganado por 1 sesión de juego",
+    "type": "consumable",
+    "subtype": "boost",
+    "price": 120,
+    "quantity": 1,
+    "icon": "⭐",
+    "color": "#B44FFF"
+  },
+  {
+    "id": "coins_100",
+    "name": "100 Monedas",
+    "description": "Añade 100 monedas a tu bolsillo",
+    "type": "currency",
+    "subtype": "coins",
+    "price": 0,
+    "quantity": 100,
+    "icon": "🪙",
+    "color": "#FFD700",
+    "watchAd": true
+  },
+  {
+    "id": "second_chance",
+    "name": "Segunda Oportunidad",
+    "description": "Si fallas, ¡tienes otra oportunidad!",
+    "type": "consumable",
+    "subtype": "life",
+    "price": 80,
+    "quantity": 2,
+    "icon": "❤️",
+    "color": "#FF4757"
+  }
+]

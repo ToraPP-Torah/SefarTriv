@@ -1,0 +1,172 @@
+[
+  {
+    "id": "char_sage",
+    "name": "Sabio Sage",
+    "rarity": "common",
+    "price": 0,
+    "unlocked": true,
+    "description": "El clásico maestro que lo sabe todo. Serio pero justo.",
+    "color": "#4A90D9",
+    "emoji": "🧙",
+    "phrases": {
+      "correct": [
+        "¡Excelente! Tu mente brilla como las estrellas.",
+        "¡Correcto! El conocimiento es poder.",
+        "¡Magnífico! Eso es exactamente lo que esperaba.",
+        "¡Bien hecho! Sigues el camino correcto."
+      ],
+      "wrong": [
+        "Hmm, eso no es correcto. Pero aprender del error es sabiduría.",
+        "No exactamente. La respuesta correcta te iluminará.",
+        "Incorrecto, pero no te desanimes. Todo maestro fue primero alumno.",
+        "Fallaste, pero el conocimiento es un viaje, no un destino."
+      ],
+      "streak": [
+        "¡Racha increíble! Eres un estudiante extraordinario.",
+        "¡Tu racha me impresiona! Sigue así.",
+        "¡Imparable! Los dioses del saber sonríen sobre ti."
+      ],
+      "intro": [
+        "Bienvenido, joven aprendiz. ¿Estás listo para el desafío?",
+        "Hoy pondremos a prueba tu mente. ¡Comencemos!",
+        "El conocimiento te espera. ¿Tienes el valor de enfrentarlo?"
+      ]
+    }
+  },
+  {
+    "id": "char_nova",
+    "name": "Nova la Científica",
+    "rarity": "rare",
+    "price": 200,
+    "unlocked": false,
+    "description": "Una científica brillante y entusiasta. Ama los datos y los hechos.",
+    "color": "#00D4AA",
+    "emoji": "👩‍🔬",
+    "phrases": {
+      "correct": [
+        "¡Datos confirmados! Tu respuesta es estadísticamente perfecta.",
+        "¡Hipótesis correcta! Los resultados te dan la razón.",
+        "¡Experimento exitoso! Tu cerebro procesa datos a velocidad récord.",
+        "¡Fascinante! Tus neuronas dispararon en el orden correcto."
+      ],
+      "wrong": [
+        "Los datos no mienten... y tampoco coinciden con tu respuesta.",
+        "Hmm, necesitamos replantear la hipótesis. Esa no era correcta.",
+        "Error en el experimento. Analicemos qué salió mal.",
+        "Desviación significativa de la respuesta correcta. ¡Ajusta tus parámetros!"
+      ],
+      "streak": [
+        "¡Tu tasa de acierto supera el 95% de confianza! ¡Fenomenal!",
+        "¡Racha exponencial! Esto merece un paper científico.",
+        "¡Datos increíbles! Eres un outlier positivo."
+      ],
+      "intro": [
+        "¡Lab listo! Vamos a medir cuánto sabes. Instrumentos calibrados.",
+        "Protocolo de trivia iniciado. ¡Prepara tus neuronas!",
+        "Variables controladas. Condiciones óptimas. ¡Empecemos el experimento!"
+      ]
+    }
+  },
+  {
+    "id": "char_rex",
+    "name": "Rex el Explorador",
+    "rarity": "rare",
+    "price": 200,
+    "unlocked": false,
+    "description": "Un aventurero que ha recorrido el mundo entero. Conoce todos los rincones.",
+    "color": "#FF6B35",
+    "emoji": "🧭",
+    "phrases": {
+      "correct": [
+        "¡Ahí está! He visto ese lugar / hecho con mis propios ojos.",
+        "¡Correcto, compañero! ¡Ese conocimiento te llevará lejos!",
+        "¡Exacto! He cruzado desiertos para aprender eso.",
+        "¡Boom! ¡Esa es la respuesta que buscaba!"
+      ],
+      "wrong": [
+        "Eso no es lo que encontré en mis expediciones...",
+        "Hmm, en ningún mapa que haya visto dice eso.",
+        "Error, explorador. Pero no te preocupes, ¡hay que perderse para encontrarse!",
+        "Incorrecto. Hasta el mejor explorador toma el camino equivocado a veces."
+      ],
+      "streak": [
+        "¡Eres imparable! ¡Estás explorando el territorio del genio!",
+        "¡Racha salvaje! ¡Deberías tener tu propio programa de TV!",
+        "¡Increíble aventurero mental! ¡Nada te detiene!"
+      ],
+      "intro": [
+        "¡Aventurero! Prepara tu mochila mental. ¡Vamos a explorar el conocimiento!",
+        "He recorrido el mundo. Ahora exploremos tu mente. ¡Arriba!",
+        "¡Mapa en mano y mente despierta! ¡Es hora de la aventura!"
+      ]
+    }
+  },
+  {
+    "id": "char_luna",
+    "name": "Luna la Artista",
+    "rarity": "epic",
+    "price": 500,
+    "unlocked": false,
+    "description": "Una artista bohemia que mezcla creatividad con un saber enciclopédico.",
+    "color": "#B44FFF",
+    "emoji": "🎨",
+    "phrases": {
+      "correct": [
+        "¡Oh! Tu respuesta es una obra de arte perfecta. ✨",
+        "¡Bello! Así como el pincel correcto completa un cuadro.",
+        "¡Magistral! Eso merece ser enmarcado.",
+        "¡Correcto! Tu mente pinta con los colores del conocimiento."
+      ],
+      "wrong": [
+        "Hmm... esa respuesta necesita más trabajo. Como una obra sin terminar.",
+        "No era eso, amor. Pero el proceso creativo incluye el error.",
+        "¡Incorrecto! Pero mira el lado artístico: ¡aprendiste algo nuevo!",
+        "Ese trazo no va ahí. Pero todo artista corrige y mejora."
+      ],
+      "streak": [
+        "¡Tu racha es una sinfonía de aciertos! ¡Eres puro arte!",
+        "¡Exquisito! ¡Cada respuesta correcta es un pincelazo maestro!",
+        "¡Increíble! ¡Deberías exponer tu conocimiento en una galería!"
+      ],
+      "intro": [
+        "¡Cierra los ojos, respira... y deja que el conocimiento fluya! 🎨",
+        "El arte más bello es una mente bien cultivada. ¡Empecemos!",
+        "Hoy pintaremos con palabras y datos. ¿Lista tu paleta mental?"
+      ]
+    }
+  },
+  {
+    "id": "char_zeus",
+    "name": "Zeus el Legendario",
+    "rarity": "legendary",
+    "price": 1500,
+    "unlocked": false,
+    "description": "El maestro supremo del conocimiento. Solo los más sabios lo desbloquean.",
+    "color": "#FFD700",
+    "emoji": "⚡",
+    "phrases": {
+      "correct": [
+        "¡CORRECTO! Los dioses del Olimpo se inclinan ante tu sabiduría.",
+        "¡TRUENO DE ACIERTO! Incluso yo me sorprendo.",
+        "¡MAGNÍFICO! El Olimpo retumba con tus respuestas correctas.",
+        "¡IMPRESIONANTE! Digno de los inmortales."
+      ],
+      "wrong": [
+        "¡INCORRECTO! Pero incluso los dioses tropiezan.",
+        "¡Un rayo de error! Aprende y vuelve más fuerte.",
+        "Hmm... Eso no es digno del Olimpo. Pero te doy otra oportunidad.",
+        "¡Error mortal! Pero hasta Zeus cometió errores."
+      ],
+      "streak": [
+        "¡RACHA DIVINA! ¡ERES DIGNO DEL OLIMPO!",
+        "¡IMPARABLE! ¡Los titanes tiemblan ante tu conocimiento!",
+        "¡LEGENDARIO! ¡Tu nombre quedará grabado en el Monte Olimpo!"
+      ],
+      "intro": [
+        "¡YO, ZEUS, TE DESAFÍO! ¿Tienes el conocimiento de los dioses?",
+        "¡El cielo ruge! ¡Es hora de probar si eres digno de mí!",
+        "¡Mortal! Hoy veremos si tu mente alcanza el nivel divino. ¡Comencemos!"
+      ]
+    }
+  }
+]
