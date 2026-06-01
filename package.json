@@ -14,7 +14,13 @@
     "icons:generate": "node scripts/generate-icons.js",
     "deploy": "npm run icons:generate && npx cap sync android"
   },
-  "keywords": ["trivia", "android", "pwa", "game", "capacitor"],
+  "keywords": [
+    "trivia",
+    "android",
+    "pwa",
+    "game",
+    "capacitor"
+  ],
   "author": "TriviaQuest Dev",
   "license": "MIT",
   "dependencies": {
@@ -27,5 +33,6 @@
     "@capacitor/cli": "^5.7.0",
     "serve": "^14.2.1",
     "canvas": "^2.11.2"
-  }
+  },
+  "type": "commonjs"
 }

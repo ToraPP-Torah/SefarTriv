@@ -1,6 +1,6 @@
 {
-  "name": "TriviaQuest - El Desafío del Conocimiento",
-  "short_name": "TriviaQuest",
+  "name": "SefarTriv",
+  "short_name": "SefarTriv",
   "description": "Juego de trivia con personajes, tienda, XP y recompensas diarias",
   "start_url": "./index.html",
   "display": "standalone",
